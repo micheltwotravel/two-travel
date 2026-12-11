@@ -9,7 +9,7 @@ import { extendTailwindMerge } from "tailwind-merge";
 const twMerge = extendTailwindMerge({
   extend: {
     theme: {
-      text: ["h1", "h2", "h3", "body", "tagline", "small"],
+      text: ["h1", "h2", "h3", "body", "tagline", "small", "control"],
       radius: ["small", "medium", "rounded"],
       spacing: ["gutter", "section"],
       container: ["content"],

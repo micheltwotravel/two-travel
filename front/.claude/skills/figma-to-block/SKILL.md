@@ -40,6 +40,7 @@ If `mobile.pdf` is missing, say so, then build mobile from the rules (stacked la
    - If the page width is not the frame width (e.g. 1440 / 390), add `--frame-width 1440` (or `390` for mobile).
    - Gaps are measured between glyph boxes: the CSS spacing ≈ gap − (line-height − font-size) of the text involved. Round to the nearest spacing step used in the codebase.
    - If `pdfplumber` is missing, ask the user before installing it (`pip install pdfplumber`).
+3. **What the extractor can and cannot be trusted for.** In PDFs exported from Figma, text comes out as the font "FigmaGlyphs" in `#000000`, so deduce the **font and text color** from the render and the tokens (headings → Playfair, body → Questrial). Text **sizes and positions** are reliable. Shape fills can also come out as grays (`#7a7a7a`, `#efefef`, `#dfdfdf`) where the render shows gold, ivory or soft-cream: take every color from the render and map it to a token. 1px borders come out as thin strips along the edges instead of a stroked shape, and the report does not include corner radius.
 
 **From a Figma URL (only if the Figma MCP tools are available):**
 - Follow the official Figma design-to-code skill, but keep the budget tight: **one `get_design_context` per block (+ one screenshot at most)**. The user's plan has a low monthly MCP quota; never loop over child nodes. If a call fails for quota, stop and ask for the PDF instead.

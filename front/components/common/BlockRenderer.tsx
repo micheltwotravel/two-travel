@@ -1,10 +1,27 @@
 import type { ComponentType } from "react";
+import { CtaBanner } from "@/components/blocks/CtaBanner/Main";
+import { DestinationCards } from "@/components/blocks/DestinationCards/Main";
+import { Faq } from "@/components/blocks/Faq/Main";
+import { HeroSearch } from "@/components/blocks/HeroSearch/Main";
+import { JournalHighlights } from "@/components/blocks/JournalHighlights/Main";
+import { ListingCards } from "@/components/blocks/ListingCards/Main";
+import { SplitFeature } from "@/components/blocks/SplitFeature/Main";
+import { Steps } from "@/components/blocks/Steps/Main";
 import type { Block, BlockProps, PageBlock } from "@/types/blocks";
 
 /** CMS block identifier → block component. Add one entry per block. */
 const blockComponents: {
   [B in Block as B["blockType"]]: ComponentType<BlockProps<B>>;
-} = {};
+} = {
+  "hero-search": HeroSearch,
+  "destination-cards": DestinationCards,
+  "listing-cards": ListingCards,
+  steps: Steps,
+  "split-feature": SplitFeature,
+  "journal-highlights": JournalHighlights,
+  faq: Faq,
+  "cta-banner": CtaBanner,
+};
 
 function isKnownBlock(block: PageBlock): block is Block {
   return Object.hasOwn(blockComponents, block.blockType);

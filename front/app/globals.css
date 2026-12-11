@@ -21,28 +21,36 @@
   --color-teal-dark: #1d3a31;
   --color-line-light: #c9bba0;
 
-  /* Type scale (desktop values from Figma; headings scale down fluidly on small screens) */
-  --text-h1: clamp(2.5rem, 5.56vw, 5rem); /* 80px at the 1440px frame */
-  --text-h1--line-height: 1.1875; /* 95 / 80 */
+  /*
+   * Type scale. Mobile values from the 390px frame, desktop values from the desktop frame.
+   * Sizes interpolate linearly between 390px and 1440px viewports:
+   * clamp(mobile, intercept + slope·vw, desktop).
+   */
+  --text-h1: clamp(2.625rem, 1.743rem + 3.619vw, 5rem); /* 42 → 80px */
+  --text-h1--line-height: clamp(2.6875rem, 1.48rem + 4.952vw, 5.9375rem); /* 43 → 95px */
   --text-h1--font-weight: 400;
 
-  --text-h2: clamp(2rem, 3.48vw, 3.125rem); /* 50px at the 1440px frame */
+  --text-h2: clamp(2rem, 1.582rem + 1.714vw, 3.125rem); /* 32 → 50px */
   --text-h2--line-height: 1.12;
   --text-h2--font-weight: 600;
 
-  --text-h3: 1.625rem; /* 26px */
+  --text-h3: clamp(1.375rem, 1.282rem + 0.381vw, 1.625rem); /* 22 → 26px */
   --text-h3--line-height: 1.2;
   --text-h3--font-weight: 600;
 
-  --text-body: 1.125rem; /* 18px */
+  --text-body: clamp(1rem, 0.954rem + 0.19vw, 1.125rem); /* 16 → 18px */
   --text-body--line-height: 1.4;
 
-  --text-tagline: 0.875rem; /* 14px, uppercase */
+  --text-tagline: clamp(0.625rem, 0.532rem + 0.381vw, 0.875rem); /* 10 → 14px, uppercase */
   --text-tagline--line-height: 1.4;
   --text-tagline--letter-spacing: 0.15em;
 
-  --text-small: 0.875rem; /* 14px */
+  --text-small: clamp(0.8125rem, 0.789rem + 0.095vw, 0.875rem); /* 13 → 14px */
   --text-small--line-height: 1.4;
+
+  /* Text of buttons and filter pills below lg (12px); from lg they use text-body. */
+  --text-control: 0.75rem;
+  --text-control--line-height: 1;
 
   /* Radius */
   --radius-small: 6px;
@@ -52,11 +60,10 @@
   /* Horizontal page gutter (20px mobile → 82px desktop): px-gutter */
   --spacing-gutter: clamp(1.25rem, 5.7vw, 5.125rem);
 
-  /* Provisional — adjust when the first block is built from Figma. */
-  /* Vertical padding of every section (64px mobile → 100px desktop): py-section */
-  --spacing-section: clamp(4rem, 6.94vw, 6.25rem);
-  /* Max width of contained section content, gutter included: max-w-content */
-  --container-content: 1440px;
+  /* Vertical padding of every section, from the Home design (64px mobile → 80px desktop): py-section */
+  --spacing-section: clamp(4rem, 3.629rem + 1.524vw, 5rem);
+  /* Max width of contained section content, gutter included = the desktop frame (1512): max-w-content */
+  --container-content: 1512px;
 }
 
 /* Fonts come from next/font (app/layout.tsx), so they go in an inline theme block. */

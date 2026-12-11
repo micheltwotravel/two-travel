@@ -1,14 +1,16 @@
 import { cn } from "@/lib/utils";
+import type { SectionBackground } from "@/types/cms";
 
 /*
  * The `[[data-bg=…]+&]:pt-0` class: when the previous section has the same background,
  * drop the top padding so the spacing between them is not doubled.
  */
-const backgrounds = {
+const backgrounds: Record<SectionBackground, string> = {
   ivory: "bg-ivory text-night [[data-bg=ivory]+&]:pt-0",
   cream: "bg-cream text-night [[data-bg=cream]+&]:pt-0",
+  "soft-cream": "bg-soft-cream text-night [[data-bg=soft-cream]+&]:pt-0",
   night: "bg-night text-ivory [[data-bg=night]+&]:pt-0",
-} as const;
+};
 
 const widths = {
   contained: "mx-auto max-w-content px-gutter",
@@ -22,7 +24,7 @@ const spacings = {
 
 interface SectionLayoutProps {
   children: React.ReactNode;
-  background?: keyof typeof backgrounds;
+  background?: SectionBackground;
   width?: keyof typeof widths;
   spacing?: keyof typeof spacings;
   as?: "section" | "div";

@@ -69,6 +69,20 @@ front/
 - **Variants are props, not new blocks.** Image left/right, background (ivory, cream, night…), with/without CTA, number of columns → fields the editor chooses in the CMS.
 - **Content of unknown size:** every block must handle long titles, 1 to N items, and optional fields left empty (render nothing for that part, never an empty box).
 - **Spacing between blocks:** background is a block option; `SectionLayout` handles vertical spacing so two consecutive blocks with the same background don't double their spacing.
+- **Shared CMS types** live in `types/cms.ts` and every block reuses them instead of redefining fields:
+  ```ts
+  export interface Cta { label: string; href: string; style?: "primary" | "secondary" | "outlined" | "link"; openInNewTab?: boolean }
+  export interface CmsImage { url: string; alt: string; width: number; height: number }
+  ```
+  Add new shared shapes there (rich text, video, link list…) when a second block needs them. UI components accept these types directly: `{data.cta && <Button cta={data.cta} />}`.
+- **Optional fields** are `?` in the type. Mappers in `lib/cms/` turn empty CMS values (`""`, `null`, empty arrays) into `undefined`, so a block only checks `if (data.x)`.
+- **Variants** are unions of allowed values with a default, resolved through a lookup object — never free strings or scattered `if`s in JSX:
+  ```ts
+  background?: "ivory" | "cream" | "night"; // default "ivory"
+  const backgrounds = { ivory: "bg-ivory text-night", cream: "bg-cream text-night", night: "bg-night text-ivory" } as const;
+  ```
+  An empty or unknown variant from the CMS falls back to the default.
+- **Block catalog:** `components/blocks/CATALOG.md` lists every block (name · CMS id · what it is · layout summary · variants · used on). Check it before creating a block, and update it whenever a block is added or gets a new variant.
 - For each new block, write its **CMS field spec** (field name, type, required/optional, limits, allowed variants) as a comment block at the top of its type in `types/`. It is the contract for whoever configures the CMS.
 
 ## Pages

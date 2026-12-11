@@ -82,23 +82,35 @@ def report(pdf_path, only_page=None, frame_width=None):
         for i, page in enumerate(pdf.pages, start=1):
             if only_page and i != only_page:
                 continue
+            # Pages cut by split_page.py keep the original coordinates with an offset bbox:
+            # keep only what is inside the visible box and re-origin everything to its top-left.
+            ox, oy = page.bbox[0], page.bbox[1]
+            page = page.crop(page.bbox)  # clips objects that overflow the box (e.g. backgrounds)
             k = (frame_width / page.width) if frame_width else 1.0
             W, H = round(page.width * k), round(page.height * k)
             out.append(f"## Page {i} — {W} × {H} px" + (f" (rescaled ×{k:.3f})" if k != 1.0 else "") + "\n")
 
-            lines = text_lines(page)
+            def shift(o):
+                o = dict(o)
+                for key in ("x0", "x1"):
+                    o[key] = o[key] - ox
+                for key in ("top", "bottom"):
+                    o[key] = o[key] - oy
+                return o
+
+            lines = [shift(l) for l in text_lines(page)]
             shapes = []  # filled rectangles and filled curves (rounded rects, pills, circles)
-            for r in page.rects:
+            for r in map(shift, page.rects):
                 if r["width"] > 2 and r["height"] > 2 and r.get("fill"):
                     shapes.append({"x0": r["x0"], "x1": r["x1"], "top": r["top"], "bottom": r["bottom"],
                                    "fill": to_hex(r.get("non_stroking_color")),
                                    "stroke": to_hex(r.get("stroking_color")) if r.get("stroke") else None, "kind": "rect"})
-            for c in page.curves:
+            for c in map(shift, page.curves):
                 if c.get("fill") and (c["x1"] - c["x0"]) > 2 and (c["bottom"] - c["top"]) > 2:
                     shapes.append({"x0": c["x0"], "x1": c["x1"], "top": c["top"], "bottom": c["bottom"],
                                    "fill": to_hex(c.get("non_stroking_color")),
                                    "stroke": to_hex(c.get("stroking_color")) if c.get("stroke") else None, "kind": "shape"})
-            images = page.images
+            images = [shift(im) for im in page.images]
 
             def contains(a, b):
                 return a["x0"] <= b["x0"] + 1 and a["x1"] >= b["x1"] - 1 and a["top"] <= b["top"] + 1 and a["bottom"] >= b["bottom"] - 1

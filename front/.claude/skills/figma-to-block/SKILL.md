@@ -1,7 +1,7 @@
 ---
 name: figma-to-block
-description: Build a CMS block (or a section of an app-like page) for the Two Travel frontend from its design — a PDF exported from Figma (default) or a Figma URL when the Figma MCP is available. Use when the user runs /figma-to-block or asks to implement, build or code a block/section from a design.
-argument-hint: "<BlockName> [path/to/design-folder | figma-url] [--section <Page>]"
+description: Build CMS blocks (or sections of an app-like page) for the Two Travel frontend from the design — a PDF exported from Figma (default) or a Figma URL when the Figma MCP is available. Can also take a full-page PDF, split it into blocks and detect which blocks already exist. Use when the user runs /figma-to-block or asks to implement, build or code a block, section or page from a design.
+argument-hint: "<BlockName> [design-folder | figma-url] [--section <Page>] | --page <PageName> [design-folder]"
 ---
 
 # /figma-to-block
@@ -12,6 +12,9 @@ Arguments: `$ARGUMENTS`
 - `<BlockName>`: PascalCase name (e.g. `HeroBanner`). CMS id = kebab-case (`hero-banner`).
 - Design source (optional): a folder or PDF path, or a Figma URL. Default folder: `design/blocks/<BlockName>/`.
 - `--section <Page>`: build a section of an app-like page (`components/<Page>/<BlockName>/`) instead of a CMS block. Skip every CMS step (type spec, mapper, registry, mock variants for the CMS).
+- `--page <PageName>`: take a **full-page** PDF, split it into blocks, reuse the ones that already exist and build the rest. See "Page mode" at the end. Default folder: `design/pages/<PageName>/` with `desktop.pdf` (and `mobile.pdf`).
+
+The block catalog lives in `components/blocks/CATALOG.md` (one row per block: name · CMS id · what it is · layout summary · variants · used on). Create it if it does not exist and **update it every time a block is created or gets a new variant**.
 
 ## Expected design files
 
@@ -43,7 +46,7 @@ If `mobile.pdf` is missing, say so, then build mobile from the rules (stacked la
 
 ## Step 2 — Analyze before writing code
 
-1. **Reuse first.** Check `components/blocks/` and `components/common/UI/`. If an existing block can cover this design with a new variant or field, propose that instead of a new block.
+1. **Reuse first.** Check `components/blocks/CATALOG.md`, the previews in `design/blocks/*/preview-desktop.png` and `components/common/UI/`. If an existing block can cover this design with a new variant or field, propose that instead of a new block.
 2. **Map every value to tokens** from `app/globals.css` (`@theme`) and the components in `UI/` (Typography levels, Buttons variants, radius). Text styles → Typography components; fills → color tokens; pills → `rounded` radius. If a value has no token, list it — do not invent one.
 3. **Define the CMS fields**: which parts are editable content (headings, rich text, images + alt, links, lists of items), which are variants (background, image side, columns, show CTA), which are optional. Everything a visitor reads is a field.
 4. **Content of unknown size**: decide behavior for long titles, min/max items, and each optional field missing.
@@ -70,6 +73,7 @@ For a CMS block, in this order:
 5. **Registry**: add the block to `components/common/BlockRenderer.tsx`.
 6. **`mock.ts`**: one entry per variant **plus edge cases** (long title, minimum items, maximum items, optional fields empty). Images in mocks: files from `design/blocks/<BlockName>/assets/` copied to `public/mock/` or a neutral placeholder — never hotlink.
 7. **`/dev/blocks`**: make sure the block and all its mock entries render there.
+8. **Catalog**: add or update the block's row in `components/blocks/CATALOG.md`.
 
 For `--section <Page>`: only steps 2 and 3 apply, in `components/<Page>/<BlockName>/`, and the page's `page.tsx` lists the section in order.
 
@@ -89,3 +93,29 @@ Reply with:
 - the CMS field spec (copy of the comment in `types/`), ready to hand to whoever configures the CMS;
 - values that did not match a token and how they were resolved;
 - assumptions made (e.g. no mobile design) and open questions.
+
+## Page mode (`--page <PageName>`)
+
+Use it when the user gives a whole page instead of one block.
+
+1. **Look at the page** (Read the PDF) and get candidate boundaries for desktop and mobile:
+   ```bash
+   python3 .claude/skills/figma-to-block/scripts/split_page.py suggest design/pages/<PageName>/desktop.pdf --frame-width 1440
+   python3 .claude/skills/figma-to-block/scripts/split_page.py suggest design/pages/<PageName>/mobile.pdf --frame-width 390
+   ```
+   Bands are only hints (background edges and large gaps). Decide the real blocks visually: merge bands that are one block, split a band that holds two. Navbar and footer are not blocks (they live in `common/`): leave them out.
+2. **Match every block against the catalog** (`components/blocks/CATALOG.md` + previews). Compare by **structure** — layout, kind of content, repeated items — not by colors or copy. Classify each one:
+   - **Existing** — the same block with different content → reuse, nothing to build.
+   - **Existing + variant/field** — same block with a difference that fits as a new variant or optional field.
+   - **New** — nothing similar exists.
+   Also check repetition **inside this page**: two blocks with the same structure are one block used twice.
+3. **Show the user a table and wait for confirmation**: order · proposed name · classification · matched block (if any) · y-range desktop · y-range mobile.
+4. **Cut the PDFs** with the confirmed names and ranges (same names for desktop and mobile):
+   ```bash
+   python3 .claude/skills/figma-to-block/scripts/split_page.py cut design/pages/<PageName>/desktop.pdf \
+     --frame-width 1440 --suffix desktop --out design/blocks --cuts "HeroBanner:0-820,AboutIntro:820-1460"
+   ```
+   Repeat with `mobile.pdf`, `--frame-width 390`, `--suffix mobile`. For an *Existing + variant* block, use `--suffix desktop-<variant>` so it does not overwrite the original design.
+5. **Build** each *New* and *Existing + variant* block with the single-block flow above (Steps 1–5), **one block at a time**, confirming each plan with the user.
+6. **Compose the page**: add `<PageName>` to the mock adapter in `lib/cms/` as the ordered list of its blocks with mock data, so `app/.../page.tsx` renders it through `BlockRenderer` exactly as it will with the real CMS.
+7. **Report**: the page's block list (existing reused / variants added / new), and the CMS field specs of the new blocks.

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Playfair_Display, Questrial } from "next/font/google";
+import { getGlobal } from "@/lib/cms";
 import "./globals.css";
 
 const playfair = Playfair_Display({
@@ -15,10 +16,14 @@ const questrial = Questrial({
   display: "swap",
 });
 
-export const metadata: Metadata = {
-  title: "Two Travel Concierge",
-  description: "Luxury travel concierge: villas, boats, experiences and weddings.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { siteName, seo } = await getGlobal();
+  return {
+    metadataBase: new URL(process.env.SITE_URL ?? "http://localhost:3001"),
+    title: { default: seo.title, template: `%s | ${siteName}` },
+    description: seo.description,
+  };
+}
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (

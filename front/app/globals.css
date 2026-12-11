@@ -51,6 +51,12 @@
 
   /* Horizontal page gutter (20px mobile → 82px desktop): px-gutter */
   --spacing-gutter: clamp(1.25rem, 5.7vw, 5.125rem);
+
+  /* Provisional — adjust when the first block is built from Figma. */
+  /* Vertical padding of every section (64px mobile → 100px desktop): py-section */
+  --spacing-section: clamp(4rem, 6.94vw, 6.25rem);
+  /* Max width of contained section content, gutter included: max-w-content */
+  --container-content: 1440px;
 }
 
 /* Fonts come from next/font (app/layout.tsx), so they go in an inline theme block. */

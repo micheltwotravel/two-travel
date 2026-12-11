@@ -1,0 +1,22 @@
+import { clsx, type ClassValue } from "clsx";
+import { extendTailwindMerge } from "tailwind-merge";
+
+/*
+ * tailwind-merge only knows Tailwind's default scale. Our tokens from app/globals.css
+ * are registered here so conflicting classes merge correctly (e.g. `text-h1` is a
+ * font size, not a color, so it must not remove `text-night`).
+ */
+const twMerge = extendTailwindMerge({
+  extend: {
+    theme: {
+      text: ["h1", "h2", "h3", "body", "tagline", "small"],
+      radius: ["small", "medium", "rounded"],
+      spacing: ["gutter", "section"],
+      container: ["content"],
+    },
+  },
+});
+
+export function cn(...inputs: ClassValue[]) {
+  return twMerge(clsx(inputs));
+}

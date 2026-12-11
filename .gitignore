@@ -1,4 +1,25 @@
-node_modules
-dist
-.pglite-data
-.env
+# Dependencies
+node_modules/
+
+# Builds
+dist/
+.next/
+out/
+build/
+coverage/
+*.tsbuildinfo
+front/next-env.d.ts
+
+# Env files (examples are committed)
+.env*
+!.env.example
+
+# Local database (back)
+.pglite/
+.pglite-data/
+
+# Logs / OS / tools
+npm-debug.log*
+.DS_Store
+*.pem
+.vercel

@@ -10,6 +10,9 @@ coverage/
 *.tsbuildinfo
 front/next-env.d.ts
 
+# Payload uploads on local disk (development)
+front/media/
+
 # Env files (examples are committed)
 .env*
 !.env.example

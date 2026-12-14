@@ -11,6 +11,7 @@ import { Pages } from "@/payload/collections/Pages";
 import { Users } from "@/payload/collections/Users";
 import { Footer } from "@/payload/globals/Footer";
 import { Header } from "@/payload/globals/Header";
+import { pagePath, siteUrl } from "@/payload/preview";
 
 const dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -39,6 +40,31 @@ export default buildConfig({
       collections: ["pages"],
       uploadsCollection: "media",
       tabbedUI: true,
+      // Public URL shown in the search-result preview of the SEO tab.
+      generateURL: ({ doc }) => `${siteUrl}${typeof doc?.slug === "string" ? pagePath(doc.slug) : "/"}`,
+      fields: ({ defaultFields }) => [
+        ...defaultFields,
+        {
+          name: "noIndex",
+          label: "Hide from search engines",
+          type: "checkbox",
+          defaultValue: false,
+          admin: {
+            description: "Adds noindex and leaves the page out of the sitemap. For thank-you pages, ad landings, tests.",
+          },
+        },
+        {
+          name: "canonical",
+          label: "Canonical URL",
+          type: "text",
+          validate: (value: string | null | undefined) =>
+            !value || /^(https?:\/\/|\/(?!\/))/.test(value) || "A full URL (https://…) or a path starting with /.",
+          admin: {
+            description:
+              "Leave empty: the page's own URL is used. Only set it when this content officially lives at another URL.",
+          },
+        },
+      ],
     }),
     // Old WordPress URLs → new pages.
     redirectsPlugin({

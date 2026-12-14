@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { getPage } from "@/lib/payload";
 import { RenderModules } from "@/modules/RenderModules";
+import { pagePath } from "@/payload/preview";
 
 // Opts this route into instant navigation validation (next.config uses `manual-warning`).
 export const instant = true;
@@ -20,16 +21,19 @@ export async function generateMetadata({ params }: PageProps<"/[[...slug]]">): P
   const page = await getPage(slug);
   if (!page) notFound();
 
-  const path = slug === "home" ? "/" : `/${slug}`;
+  const path = pagePath(slug);
   const title = page.meta?.title || page.title;
   const description = page.meta?.description ?? undefined;
   const image = typeof page.meta?.image === "object" ? page.meta.image?.url : undefined;
+  // Editors only set a canonical when the content officially lives elsewhere; otherwise it is the page's own URL.
+  const canonical = page.meta?.canonical || path;
 
   return {
     title,
     description,
-    alternates: { canonical: path },
-    openGraph: { title, description, url: path, images: image ? [image] : undefined },
+    alternates: { canonical },
+    openGraph: { title, description, url: canonical, images: image ? [image] : undefined },
+    robots: page.meta?.noIndex ? { index: false, follow: true } : undefined,
   };
 }
 

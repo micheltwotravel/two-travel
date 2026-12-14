@@ -153,6 +153,14 @@ export interface Page {
      * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
      */
     image?: (number | null) | Media;
+    /**
+     * Adds noindex and leaves the page out of the sitemap. For thank-you pages, ad landings, tests.
+     */
+    noIndex?: boolean | null;
+    /**
+     * Leave empty: the page's own URL is used. Only set it when this content officially lives at another URL.
+     */
+    canonical?: string | null;
   };
   /**
    * URL path without the leading slash: home (= /), cartagena, cartagena/villas.
@@ -789,6 +797,8 @@ export interface PagesSelect<T extends boolean = true> {
         title?: T;
         description?: T;
         image?: T;
+        noIndex?: T;
+        canonical?: T;
       };
   slug?: T;
   updatedAt?: T;

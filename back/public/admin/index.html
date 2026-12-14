@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Two Travel · Panel</title>
+<style>
+body{font:15px/1.4 system-ui,sans-serif;margin:0;background:#f6f4ef;color:#1d1d1b}
+header{background:#1d1d1b;color:#fff;padding:12px 20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+header h1{font-size:16px;margin:0 16px 0 0}
+nav button,.btn{border:1px solid #1d1d1b;background:#fff;border-radius:6px;padding:6px 12px;cursor:pointer;font:inherit}
+nav button.on{background:#c9a24b;border-color:#c9a24b}
+header nav button{border-color:#fff;background:transparent;color:#fff}header nav button.on{color:#1d1d1b}
+main{padding:20px;max-width:1100px;margin:auto}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:8px;overflow:hidden}
+th,td{padding:9px 12px;text-align:left;border-bottom:1px solid #eee;vertical-align:top}th{background:#eee;font-size:12px;text-transform:uppercase}
+.ok{background:#1d1d1b;color:#fff}.no{border-color:#a33;color:#a33}.muted{color:#777}
+#login{max-width:380px;margin:80px auto;background:#fff;padding:24px;border-radius:8px}
+#login input{width:100%;padding:8px;margin:8px 0 12px;box-sizing:border-box}
+#msg{margin:12px 0;min-height:1.4em}.err{color:#a33}
+</style></head>
+<body>
+<div id="login" hidden><h2>Panel de Two Travel</h2><p class="muted">Pega la clave de administración (se guarda solo mientras esta pestaña esté abierta).</p><input id="key" type="password" autocomplete="off" placeholder="ADMIN_API_KEY"><button class="btn ok" id="go">Entrar</button><p id="lerr" class="err"></p></div>
+<div id="app" hidden>
+<header><h1>Two Travel · Panel</h1><nav id="tabs"></nav><span style="flex:1"></span><button class="btn" id="out">Salir</button></header>
+<main><div id="msg"></div><div id="view"></div></main></div>
+<script src="/admin-panel/admin.js"></script>
+</body></html>

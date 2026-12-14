@@ -7,6 +7,7 @@ export type PaymentEvent = { id: string; type: 'payment.succeeded' | 'payment.fa
 export interface PaymentProvider {
   readonly name: string;
   createIntent(i: { amountCents: number; currency: string; bookingCode: string; email: string; idempotencyKey: string }): Promise<{ id: string; clientSecret: string }>;
+  getClientSecret(intentId: string): Promise<string>;
   refund(i: { intentId: string; amountCents: number; idempotencyKey: string }): Promise<{ id: string }>;
   parseWebhook(rawBody: string, signature: string | undefined): PaymentEvent;
 }
@@ -21,6 +22,10 @@ class StripeProvider implements PaymentProvider {
       automatic_payment_methods: { enabled: true }, metadata: { booking_code: i.bookingCode },
     }, { idempotencyKey: i.idempotencyKey });
     return { id: pi.id, clientSecret: pi.client_secret! };
+  }
+  async getClientSecret(intentId: string) {
+    const pi = await this.stripe.paymentIntents.retrieve(intentId);
+    return pi.client_secret!;
   }
   async refund(i: Parameters<PaymentProvider['refund']>[0]) {
     const r = await this.stripe.refunds.create({ payment_intent: i.intentId, amount: i.amountCents }, { idempotencyKey: i.idempotencyKey });
@@ -46,6 +51,7 @@ export class MockProvider implements PaymentProvider {
     const id = 'pi_mock_' + randomUUID().replace(/-/g, '').slice(0, 16);
     return { id, clientSecret: `${id}_secret_mock` };
   }
+  async getClientSecret(intentId: string) { return `${intentId}_secret_mock`; }
   async refund() { return { id: 're_mock_' + randomUUID().replace(/-/g, '').slice(0, 12) }; }
   sign(body: string) { return createHmac('sha256', this.secret).update(body).digest('hex'); }
   parseWebhook(rawBody: string, signature: string | undefined): PaymentEvent {

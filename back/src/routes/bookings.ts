@@ -1,5 +1,7 @@
 import type { FastifyPluginAsync } from 'fastify';
 import { z } from 'zod';
+import { eq } from 'drizzle-orm';
+import * as s from '../db/schema.js';
 import { buildQuote, cancelBooking, createBooking, getBookingByCode, handlePaymentEvent, type Ctx } from '../domain/bookings.js';
 import { createExperienceRequest, addItemToBooking } from '../domain/experienceBookings.js';
 import { isIsoDate } from '../lib/dates.js';
@@ -34,7 +36,14 @@ export const bookingRoutes = (ctx: Ctx): FastifyPluginAsync => async (app) => {
   });
 
   const tokenQ = z.object({ token: z.string().min(10) });
-  app.get<{ Params: { code: string } }>('/bookings/:code', async (req) => getBookingByCode(ctx.db, req.params.code.toUpperCase(), tokenQ.parse(req.query).token));
+  app.get<{ Params: { code: string } }>('/bookings/:code', async (req) => {
+    const code = req.params.code.toUpperCase();
+    const view = await getBookingByCode(ctx.db, code, tokenQ.parse(req.query).token);
+    // solicitud aprobada: el front necesita el secreto del pago para mostrar el formulario de pago
+    if (view.status !== 'pending_payment') return view;
+    const [b] = await ctx.db.select({ intent: s.bookings.stripePaymentIntentId }).from(s.bookings).where(eq(s.bookings.code, code)).limit(1);
+    return { ...view, paymentClientSecret: b?.intent ? await ctx.payments.getClientSecret(b.intent) : null };
+  });
   app.post<{ Params: { code: string } }>('/bookings/:code/items', { config: { rateLimit: { max: 20, timeWindow: '1 minute' } } }, async (req, reply) => {
     const b = z.object({ experienceSlug: z.string(), date, guests: z.number().int().min(1), format: z.enum(['private', 'shared']).optional(), units: z.number().int().min(1).optional() }).parse(req.body);
     return reply.code(201).send(await addItemToBooking(ctx, req.params.code.toUpperCase(), tokenQ.parse(req.query).token, b));

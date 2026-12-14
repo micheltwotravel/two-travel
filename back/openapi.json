@@ -1534,6 +1534,9 @@
                     },
                     "expiresAt": {
                       "type": "string"
+                    },
+                    "paymentClientSecret": {
+                      "type": "string"
                     }
                   },
                   "required": [
@@ -1549,7 +1552,8 @@
                     "cancellation",
                     "villa",
                     "items",
-                    "expiresAt"
+                    "expiresAt",
+                    "paymentClientSecret"
                   ]
                 }
               }

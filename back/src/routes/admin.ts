@@ -3,7 +3,7 @@ import { and, desc, eq } from 'drizzle-orm';
 import { timingSafeEqual } from 'node:crypto';
 import { z } from 'zod';
 import * as s from '../db/schema.js';
-import type { Ctx } from '../domain/bookings.js';
+import { approveBooking, declineBooking, type Ctx } from '../domain/bookings.js';
 import { AppError, notFound } from '../lib/errors.js';
 import { isIsoDate } from '../lib/dates.js';
 import { syncIcal } from '../domain/ical.js';
@@ -166,6 +166,9 @@ export const adminRoutes = (ctx: Ctx): FastifyPluginAsync => async (app) => {
     if (!r) throw notFound('Reserva');
     return r;
   });
+  // Solicitudes (villas de terceros): aprobar -> el cliente recibe el enlace de pago y las fechas quedan retenidas; declinar -> se le avisa
+  app.post('/bookings/:code/approve', async (req) => approveBooking(ctx, (req.params as { code: string }).code.toUpperCase()));
+  app.post('/bookings/:code/decline', async (req) => declineBooking(ctx, (req.params as { code: string }).code.toUpperCase(), z.object({ reason: z.string().max(500).optional() }).parse(req.body ?? {}).reason));
   app.get('/leads', async (req) => {
     const q = z.object({ status: z.string().optional(), limit: z.coerce.number().int().max(200).default(50) }).parse(req.query);
     return { items: await db.select().from(s.leads).where(q.status ? eq(s.leads.status, q.status) : undefined).orderBy(desc(s.leads.createdAt)).limit(q.limit) };

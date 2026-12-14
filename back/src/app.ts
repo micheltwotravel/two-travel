@@ -12,6 +12,7 @@ import type { Ctx } from './domain/bookings.js';
 import { catalogRoutes } from './routes/catalog.js';
 import { bookingRoutes, webhookRoutes } from './routes/bookings.js';
 import { contentRoutes } from './routes/content.js';
+import { panelRoutes } from './routes/panel.js';
 import { adminRoutes } from './routes/admin.js';
 import { devRoutes } from './routes/dev.js';
 import { MockProvider } from './providers/payments.js';
@@ -47,6 +48,7 @@ export async function buildApp(opts: { cfg?: Config; handle?: DbHandle; payments
   await app.register(webhookRoutes(ctx), { prefix: '/v1' });
   await app.register(contentRoutes(ctx), { prefix: '/v1' });
   await app.register(adminRoutes(ctx), { prefix: '/v1/admin' });
+  await app.register(panelRoutes);
   // Solo staging/desarrollo con pagos simulados: playground didáctico + simulador de pago
   if (cfg.NODE_ENV !== 'production' && ctx.payments instanceof MockProvider) await app.register(devRoutes(ctx, ctx.payments));
   app.addHook('onClose', async () => { await handle.close(); });

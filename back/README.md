@@ -70,3 +70,15 @@ Solo existe con `NODE_ENV != production` y pagos simulados; en producción devue
 `npm run openapi` genera `back/openapi.json` con los endpoints públicos (cuerpos de petición desde los esquemas zod; respuestas inferidas llamando al API con datos del seed). El CI falla si no está al día.
 
 Para el front (Samuel): `npx openapi-typescript ../back/openapi.json -o lib/api-types.ts` genera los tipos. Dinero en centavos de USD (`...Cents`), salvo `fromPriceUsd` (USD enteros). Los errores vienen como `{ error: { code, message } }`.
+
+## Solicitudes (villas de terceros y experiencias)
+
+1. El cliente envía una solicitud (`POST /v1/bookings` en una villa `request`, o `POST /v1/experience-bookings`). No se cobra nada; el equipo recibe el aviso.
+2. El equipo la revisa en **`/admin-panel`** (pide la `ADMIN_API_KEY` en el navegador) o por API:
+   - `POST /v1/admin/bookings/:code/approve` → se retienen las fechas `APPROVAL_HOLD_HOURS` (48 h por defecto), se crea el pago y el cliente recibe por email/WhatsApp el enlace a su viaje. Si las fechas ya no están libres responde 409.
+   - `POST /v1/admin/bookings/:code/decline` `{reason?}` → se cancela y se avisa al cliente.
+3. El cliente paga desde su viaje (`GET /v1/bookings/:code?token=` devuelve `paymentClientSecret` mientras esté `pending_payment`). El webhook de Stripe la confirma igual que una reserva instantánea. Si no paga a tiempo, expira y se liberan las fechas.
+
+`PATCH /v1/admin/bookings/:code {status:'confirmed'}` sigue existiendo para pagos fuera de la plataforma (transferencia, efectivo).
+
+**Luna / otros canales:** usan los mismos endpoints públicos; los contactos se guardan con `source: 'luna_chat'` y el detalle de la conversación en `payload`. **Seguro:** ya está resuelto con el proveedor simulado (`providers/insurance.ts`); al tener el contrato de Allianz solo se implementa su clase.

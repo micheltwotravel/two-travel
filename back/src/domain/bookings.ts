@@ -171,6 +171,47 @@ export async function handlePaymentEvent(ctx: Ctx, ev: { id: string; type: strin
   });
 }
 
+/**
+ * Solicitud (villa de tercero / 'request') -> aprobada: se reservan las fechas unas horas y el cliente recibe el enlace de pago.
+ * Al pagar, el webhook la confirma igual que una reserva instantánea.
+ */
+export async function approveBooking(ctx: Ctx, code: string, now = new Date()) {
+  const [b] = await ctx.db.select().from(s.bookings).where(eq(s.bookings.code, code)).limit(1);
+  if (!b) throw notFound('Solicitud');
+  if (b.status !== 'requested') throw conflict('not_requested', `La reserva está en estado ${b.status}; solo se aprueban solicitudes`);
+  const expiresAt = new Date(now.getTime() + ctx.cfg.APPROVAL_HOLD_HOURS * 3_600_000);
+  await ctx.db.transaction(async (tx) => {
+    const t = tx as unknown as Db;
+    if (b.villaId) { // las solicitudes de solo experiencias no bloquean fechas de ninguna villa
+      await lockVilla(t, b.villaId);
+      if (!(await isAvailable(t, b.villaId, b.checkIn!, b.checkOut!, now))) throw conflict('unavailable', 'Las fechas ya no están disponibles; declina la solicitud o propón otras');
+      await t.insert(s.villaBlocks).values({ villaId: b.villaId, startDate: b.checkIn!, endDate: b.checkOut!, reason: 'hold', bookingId: b.id, holdExpiresAt: expiresAt });
+    }
+    await t.update(s.bookings).set({ status: 'pending_payment', expiresAt, updatedAt: now }).where(eq(s.bookings.id, b.id));
+  });
+  try {
+    const intent = await ctx.payments.createIntent({ amountCents: b.totalCents, currency: 'USD', bookingCode: b.code, email: b.leadEmail, idempotencyKey: `booking-${b.id}` });
+    await ctx.db.update(s.bookings).set({ stripePaymentIntentId: intent.id, paymentStatus: 'processing', updatedAt: new Date() }).where(eq(s.bookings.id, b.id));
+  } catch {
+    // sin intento de pago no hay nada que cobrar: volvemos a 'solicitud' y soltamos las fechas
+    await ctx.db.delete(s.villaBlocks).where(and(eq(s.villaBlocks.bookingId, b.id), eq(s.villaBlocks.reason, 'hold')));
+    await ctx.db.update(s.bookings).set({ status: 'requested', expiresAt: null, updatedAt: new Date() }).where(eq(s.bookings.id, b.id));
+    throw new AppError(502, 'payment_provider_error', 'No se pudo preparar el pago, intenta de nuevo');
+  }
+  const payload = { code: b.code, token: b.accessToken, leadName: b.leadName, leadEmail: b.leadEmail, phone: b.leadPhone, checkIn: b.checkIn, checkOut: b.checkOut, totalCents: b.totalCents, expiresAt: expiresAt.toISOString() };
+  await ctx.db.insert(s.outbox).values([{ channel: 'email', topic: 'booking.approved', payload }, { channel: 'whatsapp', topic: 'booking.approved', payload }]);
+  return { code: b.code, status: 'pending_payment' as const, expiresAt };
+}
+
+export async function declineBooking(ctx: Ctx, code: string, reason?: string) {
+  const [b] = await ctx.db.select().from(s.bookings).where(eq(s.bookings.code, code)).limit(1);
+  if (!b) throw notFound('Solicitud');
+  if (b.status !== 'requested') throw conflict('not_requested', `La reserva está en estado ${b.status}; solo se declinan solicitudes`);
+  await ctx.db.update(s.bookings).set({ status: 'cancelled', cancelledAt: new Date(), updatedAt: new Date() }).where(eq(s.bookings.id, b.id));
+  await ctx.db.insert(s.outbox).values({ channel: 'email', topic: 'booking.declined', payload: { code: b.code, token: b.accessToken, leadName: b.leadName, leadEmail: b.leadEmail, checkIn: b.checkIn, checkOut: b.checkOut, reason: reason ?? null } });
+  return { code: b.code, status: 'cancelled' as const };
+}
+
 /** Libera holds vencidos y marca reservas sin pago como expiradas. Pensado para un intervalo. */
 export async function expireStaleBookings(db: Db, now = new Date()) {
   const stale = await db.select({ id: s.bookings.id }).from(s.bookings).where(and(eq(s.bookings.status, 'pending_payment'), lt(s.bookings.expiresAt, now)));

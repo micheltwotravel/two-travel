@@ -32,6 +32,20 @@ export function renderMessage(channel: string, topic: string, p: Record<string, 
         subject: `We received your request · ${code}`,
         text: `Hi ${name},\n\nWe received your request ${code}${dates ? ` for ${dates}` : ''}. A concierge will confirm availability and send you the next steps. You have not been charged.${sign}`,
       };
+    case 'booking.approved': {
+      const until = typeof p.expiresAt === 'string' ? p.expiresAt.slice(0, 16).replace('T', ' ') + ' UTC' : null;
+      return {
+        subject: `Your request is approved — complete payment · ${code}`,
+        text: wa
+          ? `Hi ${name}! Good news: your request ${code} is approved. Pay to confirm${until ? ` before ${until}` : ''}: ${link ?? ''}`.trim()
+          : `Hi ${name},\n\nGood news: your request ${code}${dates ? ` for ${dates}` : ''} is approved${typeof p.totalCents === 'number' ? ` (total ${usd(p.totalCents)})` : ''}. We are holding the dates for you${until ? ` until ${until}` : ' for a limited time'}; complete the payment from your trip page to confirm.${linkLine}${sign}`,
+      };
+    }
+    case 'booking.declined':
+      return {
+        subject: `About your request · ${code}`,
+        text: `Hi ${name},\n\nUnfortunately we could not confirm your request ${code}${dates ? ` for ${dates}` : ''}. You have not been charged. A concierge can suggest similar places or other dates — just reply to this email.${sign}`,
+      };
     case 'booking.cancelled':
       return {
         subject: `Booking cancelled · ${code}`,

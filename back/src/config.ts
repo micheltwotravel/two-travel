@@ -17,6 +17,7 @@ const schema = z.object({
   DEMO_SEED: z.enum(['true', 'false']).default('false'), // carga datos de ejemplo al arrancar (staging/demo)
   // Reservas
   HOLD_MINUTES: z.coerce.number().default(30),
+  APPROVAL_HOLD_HOURS: z.coerce.number().min(1).max(168).default(48), // tiempo que tiene el cliente para pagar una solicitud aprobada
   // Stripe (sin STRIPE_SECRET_KEY se usa el proveedor simulado)
   STRIPE_SECRET_KEY: z.string().optional(),
   STRIPE_WEBHOOK_SECRET: z.string().optional(),

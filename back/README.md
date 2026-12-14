@@ -64,3 +64,9 @@ Solo existe con `NODE_ENV != production` y pagos simulados; en producción devue
 - Con `CATALOG_IMPORT=true` el servidor importa `data/catalog.json` al arrancar (idempotente por slug) y oculta los 3 productos de ejemplo. También: `POST /v1/admin/catalog/import`.
 - Precio: se guarda en COP (`price_cop`, columna tier_1) y el USD se calcula con `COP_PER_USD` (supuesto 3700, por confirmar con finanzas). Sin precio = "Price on request" (cotización manual).
 - La API pública expone horario, dress code, depósito, mapa y menú; **no** expone tier_2, códigos QuickBooks ni notas internas.
+
+## Contrato del API para el front (`openapi.json`)
+
+`npm run openapi` genera `back/openapi.json` con los endpoints públicos (cuerpos de petición desde los esquemas zod; respuestas inferidas llamando al API con datos del seed). El CI falla si no está al día.
+
+Para el front (Samuel): `npx openapi-typescript ../back/openapi.json -o lib/api-types.ts` genera los tipos. Dinero en centavos de USD (`...Cents`), salvo `fromPriceUsd` (USD enteros). Los errores vienen como `{ error: { code, message } }`.

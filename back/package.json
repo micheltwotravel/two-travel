@@ -14,7 +14,8 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx src/db/migrate.ts",
     "db:seed": "tsx src/db/seed.ts",
-    "test": "vitest run"
+    "test": "vitest run",
+    "openapi": "tsx scripts/gen-openapi.ts"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.6.0",

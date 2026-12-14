@@ -7,10 +7,10 @@ import { AppError } from '../lib/errors.js';
 
 const date = z.string().refine(isIsoDate, 'YYYY-MM-DD');
 const addOn = z.object({ experienceSlug: z.string(), format: z.enum(['private', 'shared']).optional(), date: date.optional(), units: z.number().int().min(1).max(20).optional() });
-const quoteBody = z.object({ villaSlug: z.string(), checkIn: date, checkOut: date, guests: z.number().int().min(1).max(60), addOns: z.array(addOn).max(10).optional(), insurance: z.boolean().optional() });
+export const quoteBody = z.object({ villaSlug: z.string(), checkIn: date, checkOut: date, guests: z.number().int().min(1).max(60), addOns: z.array(addOn).max(10).optional(), insurance: z.boolean().optional() });
 const lead = z.object({ name: z.string().trim().min(1).max(120), email: z.email().max(200), phone: z.string().trim().max(40).optional() });
 const traveler = z.object({ firstName: z.string().trim().min(1).max(80), lastName: z.string().trim().min(1).max(80), dateOfBirth: date.optional(), email: z.email().optional(), countryOfResidence: z.string().length(2).optional() });
-const bookingBody = quoteBody.extend({ lead, travelers: z.array(traveler).max(60).optional(), specialRequests: z.string().max(2000).optional(), insuranceDisclosureAccepted: z.boolean().optional() });
+export const bookingBody = quoteBody.extend({ lead, travelers: z.array(traveler).max(60).optional(), specialRequests: z.string().max(2000).optional(), insuranceDisclosureAccepted: z.boolean().optional() });
 
 const serializeQuote = (q: Awaited<ReturnType<typeof buildQuote>>) => ({
   villa: { slug: q.villa.slug, name: q.villa.name, bookingMode: q.villa.bookingMode },

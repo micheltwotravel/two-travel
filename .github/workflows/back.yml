@@ -17,6 +17,8 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
+      - name: openapi.json al día
+        run: npm run openapi && git diff --exit-code openapi.json
   postgres:
     # Verifica migraciones + seed contra Postgres real (los tests usan PGlite)
     runs-on: ubuntu-latest

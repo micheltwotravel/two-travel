@@ -1,0 +1,1995 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Two Travel API",
+    "version": "0.1.0",
+    "description": "Endpoints públicos que consume el front. Dinero en centavos de USD (`...Cents`) salvo `fromPriceUsd` (USD enteros). Generado con `npm run openapi`; no editar a mano."
+  },
+  "servers": [
+    {
+      "url": "http://localhost:3000"
+    }
+  ],
+  "paths": {
+    "/v1/destinations": {
+      "get": {
+        "summary": "Destinos",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "slug": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "country": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "slug",
+                          "name",
+                          "country"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "items"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos inválidos { error: { code, message } }"
+          },
+          "404": {
+            "description": "No encontrado"
+          },
+          "429": {
+            "description": "Demasiadas peticiones"
+          }
+        }
+      }
+    },
+    "/v1/villas": {
+      "get": {
+        "summary": "Listado de villas (filtros: destination, checkIn, checkOut, guests, pool, oceanView, minBedrooms, instantBook, sort, limit, offset)",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "total": {
+                      "type": "integer"
+                    },
+                    "showing": {
+                      "type": "integer"
+                    },
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "slug": {
+                            "type": "string"
+                          },
+                          "path": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "eyebrow": {
+                            "type": "string"
+                          },
+                          "destination": {
+                            "type": "string"
+                          },
+                          "bedrooms": {
+                            "type": "integer"
+                          },
+                          "bathrooms": {
+                            "type": "number"
+                          },
+                          "sleeps": {
+                            "type": "integer"
+                          },
+                          "fromNightlyUsd": {
+                            "type": "integer"
+                          },
+                          "instantBook": {
+                            "type": "boolean"
+                          },
+                          "photo": {
+                            "nullable": true
+                          }
+                        },
+                        "required": [
+                          "slug",
+                          "path",
+                          "name",
+                          "eyebrow",
+                          "destination",
+                          "bedrooms",
+                          "bathrooms",
+                          "sleeps",
+                          "fromNightlyUsd",
+                          "instantBook"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "total",
+                    "showing",
+                    "items"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos inválidos { error: { code, message } }"
+          },
+          "404": {
+            "description": "No encontrado"
+          },
+          "429": {
+            "description": "Demasiadas peticiones"
+          }
+        }
+      }
+    },
+    "/v1/villas/{slug}": {
+      "get": {
+        "summary": "Detalle de villa",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "slug": {
+                      "type": "string"
+                    },
+                    "path": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "eyebrow": {
+                      "type": "string"
+                    },
+                    "destination": {
+                      "type": "string"
+                    },
+                    "bedrooms": {
+                      "type": "integer"
+                    },
+                    "bathrooms": {
+                      "type": "number"
+                    },
+                    "sleeps": {
+                      "type": "integer"
+                    },
+                    "fromNightlyUsd": {
+                      "type": "integer"
+                    },
+                    "instantBook": {
+                      "type": "boolean"
+                    },
+                    "photo": {
+                      "nullable": true
+                    },
+                    "tagline": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string"
+                    },
+                    "beds": {
+                      "type": "integer"
+                    },
+                    "areaM2": {
+                      "type": "integer"
+                    },
+                    "photos": {
+                      "type": "array",
+                      "items": {}
+                    },
+                    "bedroomsDetail": {
+                      "type": "array",
+                      "items": {}
+                    },
+                    "amenityGroups": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "items": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "label": {
+                                  "type": "string"
+                                },
+                                "addOn": {
+                                  "type": "boolean"
+                                }
+                              },
+                              "required": [
+                                "label"
+                              ]
+                            }
+                          },
+                          "title": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "items",
+                          "title"
+                        ]
+                      }
+                    },
+                    "policies": {
+                      "type": "object",
+                      "properties": {
+                        "cancellation": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "refundPercent": {
+                                "type": "integer"
+                              },
+                              "daysBeforeArrival": {
+                                "type": "integer"
+                              }
+                            },
+                            "required": [
+                              "refundPercent",
+                              "daysBeforeArrival"
+                            ]
+                          }
+                        },
+                        "houseRules": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "safety": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "checkIn": {
+                          "type": "string"
+                        },
+                        "checkOut": {
+                          "type": "string"
+                        },
+                        "minNights": {
+                          "type": "integer"
+                        }
+                      },
+                      "required": [
+                        "cancellation",
+                        "houseRules",
+                        "safety",
+                        "checkIn",
+                        "checkOut",
+                        "minNights"
+                      ]
+                    },
+                    "location": {
+                      "type": "object",
+                      "properties": {
+                        "label": {
+                          "type": "string"
+                        },
+                        "approxLat": {
+                          "nullable": true
+                        },
+                        "approxLng": {
+                          "nullable": true
+                        },
+                        "note": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "label",
+                        "note"
+                      ]
+                    },
+                    "trust": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "seo": {
+                      "type": "object",
+                      "properties": {},
+                      "required": []
+                    },
+                    "quote": {
+                      "nullable": true
+                    },
+                    "more": {
+                      "type": "array",
+                      "items": {}
+                    }
+                  },
+                  "required": [
+                    "slug",
+                    "path",
+                    "name",
+                    "eyebrow",
+                    "destination",
+                    "bedrooms",
+                    "bathrooms",
+                    "sleeps",
+                    "fromNightlyUsd",
+                    "instantBook",
+                    "tagline",
+                    "description",
+                    "beds",
+                    "areaM2",
+                    "photos",
+                    "bedroomsDetail",
+                    "amenityGroups",
+                    "policies",
+                    "location",
+                    "trust",
+                    "seo",
+                    "more"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos inválidos { error: { code, message } }"
+          },
+          "404": {
+            "description": "No encontrado"
+          },
+          "429": {
+            "description": "Demasiadas peticiones"
+          }
+        }
+      }
+    },
+    "/v1/villas/{slug}/availability": {
+      "get": {
+        "summary": "Disponibilidad (rangos bloqueados) entre from y to",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "blocked": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "start": {
+                            "type": "string"
+                          },
+                          "end": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "start",
+                          "end"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "blocked"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos inválidos { error: { code, message } }"
+          },
+          "404": {
+            "description": "No encontrado"
+          },
+          "429": {
+            "description": "Demasiadas peticiones"
+          }
+        }
+      }
+    },
+    "/v1/experiences": {
+      "get": {
+        "summary": "Experiencias, barcos y servicios (kind, destination, limit ≤48, offset)",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "total": {
+                      "type": "integer"
+                    },
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "slug": {
+                            "type": "string"
+                          },
+                          "path": {
+                            "type": "string"
+                          },
+                          "kind": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "category": {
+                            "type": "string"
+                          },
+                          "priceOnRequest": {
+                            "type": "boolean"
+                          },
+                          "priceCop": {
+                            "nullable": true
+                          },
+                          "eyebrow": {
+                            "type": "string"
+                          },
+                          "durationLabel": {
+                            "type": "string"
+                          },
+                          "fromPriceUsd": {
+                            "type": "integer"
+                          },
+                          "pricingUnit": {
+                            "type": "string"
+                          },
+                          "photo": {
+                            "nullable": true
+                          }
+                        },
+                        "required": [
+                          "slug",
+                          "path",
+                          "kind",
+                          "name",
+                          "category",
+                          "priceOnRequest",
+                          "eyebrow",
+                          "durationLabel",
+                          "fromPriceUsd",
+                          "pricingUnit"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "total",
+                    "items"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos inválidos { error: { code, message } }"
+          },
+          "404": {
+            "description": "No encontrado"
+          },
+          "429": {
+            "description": "Demasiadas peticiones"
+          }
+        }
+      }
+    },
+    "/v1/experiences/{slug}": {
+      "get": {
+        "summary": "Detalle de experiencia",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "slug": {
+                      "type": "string"
+                    },
+                    "path": {
+                      "type": "string"
+                    },
+                    "kind": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "category": {
+                      "type": "string"
+                    },
+                    "priceOnRequest": {
+                      "type": "boolean"
+                    },
+                    "priceCop": {
+                      "nullable": true
+                    },
+                    "eyebrow": {
+                      "type": "string"
+                    },
+                    "durationLabel": {
+                      "type": "string"
+                    },
+                    "fromPriceUsd": {
+                      "type": "integer"
+                    },
+                    "pricingUnit": {
+                      "type": "string"
+                    },
+                    "photo": {
+                      "nullable": true
+                    },
+                    "description": {
+                      "type": "string"
+                    },
+                    "maxGroup": {
+                      "type": "integer"
+                    },
+                    "pickup": {
+                      "type": "string"
+                    },
+                    "photos": {
+                      "type": "array",
+                      "items": {}
+                    },
+                    "formats": {
+                      "type": "object",
+                      "properties": {
+                        "private": {
+                          "type": "boolean"
+                        },
+                        "shared": {
+                          "type": "boolean"
+                        },
+                        "sharedPriceUsd": {
+                          "nullable": true
+                        }
+                      },
+                      "required": [
+                        "private",
+                        "shared"
+                      ]
+                    },
+                    "itinerary": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "text": {
+                            "type": "string"
+                          },
+                          "time": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "text",
+                          "time"
+                        ]
+                      }
+                    },
+                    "included": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "notIncluded": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "meetingPoint": {
+                      "type": "string"
+                    },
+                    "policies": {
+                      "type": "object",
+                      "properties": {
+                        "cancellation": {
+                          "type": "string"
+                        },
+                        "weather": {
+                          "type": "string"
+                        },
+                        "accessibility": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "cancellation",
+                        "weather",
+                        "accessibility"
+                      ]
+                    },
+                    "seo": {
+                      "type": "object",
+                      "properties": {},
+                      "required": []
+                    },
+                    "details": {
+                      "type": "object",
+                      "properties": {},
+                      "required": []
+                    },
+                    "more": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "slug": {
+                            "type": "string"
+                          },
+                          "path": {
+                            "type": "string"
+                          },
+                          "kind": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "category": {
+                            "type": "string"
+                          },
+                          "priceOnRequest": {
+                            "type": "boolean"
+                          },
+                          "priceCop": {
+                            "nullable": true
+                          },
+                          "eyebrow": {
+                            "type": "string"
+                          },
+                          "durationLabel": {
+                            "type": "string"
+                          },
+                          "fromPriceUsd": {
+                            "type": "integer"
+                          },
+                          "pricingUnit": {
+                            "type": "string"
+                          },
+                          "photo": {
+                            "nullable": true
+                          }
+                        },
+                        "required": [
+                          "slug",
+                          "path",
+                          "kind",
+                          "name",
+                          "category",
+                          "priceOnRequest",
+                          "eyebrow",
+                          "durationLabel",
+                          "fromPriceUsd",
+                          "pricingUnit"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "slug",
+                    "path",
+                    "kind",
+                    "name",
+                    "category",
+                    "priceOnRequest",
+                    "eyebrow",
+                    "durationLabel",
+                    "fromPriceUsd",
+                    "pricingUnit",
+                    "description",
+                    "maxGroup",
+                    "pickup",
+                    "photos",
+                    "formats",
+                    "itinerary",
+                    "included",
+                    "notIncluded",
+                    "meetingPoint",
+                    "policies",
+                    "seo",
+                    "details",
+                    "more"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos inválidos { error: { code, message } }"
+          },
+          "404": {
+            "description": "No encontrado"
+          },
+          "429": {
+            "description": "Demasiadas peticiones"
+          }
+        }
+      }
+    },
+    "/v1/experiences/{slug}/quote": {
+      "post": {
+        "summary": "Cotización de una experiencia suelta",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "guests": {
+                    "type": "integer"
+                  },
+                  "format": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "guests",
+                  "format"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "quantity": {
+                      "type": "integer"
+                    },
+                    "unitPriceCents": {
+                      "type": "integer"
+                    },
+                    "totalCents": {
+                      "type": "integer"
+                    },
+                    "serviceFeeCents": {
+                      "type": "integer"
+                    },
+                    "totalWithFeeCents": {
+                      "type": "integer"
+                    },
+                    "currency": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "quantity",
+                    "unitPriceCents",
+                    "totalCents",
+                    "serviceFeeCents",
+                    "totalWithFeeCents",
+                    "currency"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos inválidos { error: { code, message } }"
+          },
+          "404": {
+            "description": "No encontrado"
+          },
+          "429": {
+            "description": "Demasiadas peticiones"
+          }
+        }
+      }
+    },
+    "/v1/quotes": {
+      "post": {
+        "summary": "Cotización de villa + extras (panel Price details)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "villaSlug": {
+                    "type": "string"
+                  },
+                  "checkIn": {
+                    "type": "string"
+                  },
+                  "checkOut": {
+                    "type": "string"
+                  },
+                  "guests": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 60
+                  },
+                  "addOns": {
+                    "maxItems": 10,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "experienceSlug": {
+                          "type": "string"
+                        },
+                        "format": {
+                          "type": "string",
+                          "enum": [
+                            "private",
+                            "shared"
+                          ]
+                        },
+                        "date": {
+                          "type": "string"
+                        },
+                        "units": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 20
+                        }
+                      },
+                      "required": [
+                        "experienceSlug"
+                      ]
+                    }
+                  },
+                  "insurance": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "villaSlug",
+                  "checkIn",
+                  "checkOut",
+                  "guests"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "villa": {
+                      "type": "object",
+                      "properties": {
+                        "slug": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "bookingMode": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "slug",
+                        "name",
+                        "bookingMode"
+                      ]
+                    },
+                    "currency": {
+                      "type": "string"
+                    },
+                    "lines": {
+                      "type": "object",
+                      "properties": {
+                        "nights": {
+                          "type": "integer"
+                        },
+                        "avgNightlyCents": {
+                          "type": "integer"
+                        },
+                        "subtotalCents": {
+                          "type": "integer"
+                        },
+                        "cleaningFeeCents": {
+                          "type": "integer"
+                        },
+                        "serviceFeeCents": {
+                          "type": "integer"
+                        },
+                        "addOnsCents": {
+                          "type": "integer"
+                        },
+                        "insuranceCents": {
+                          "type": "integer"
+                        },
+                        "totalCents": {
+                          "type": "integer"
+                        }
+                      },
+                      "required": [
+                        "nights",
+                        "avgNightlyCents",
+                        "subtotalCents",
+                        "cleaningFeeCents",
+                        "serviceFeeCents",
+                        "addOnsCents",
+                        "insuranceCents",
+                        "totalCents"
+                      ]
+                    },
+                    "nightly": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "date": {
+                            "type": "string"
+                          },
+                          "usd": {
+                            "type": "integer"
+                          }
+                        },
+                        "required": [
+                          "date",
+                          "usd"
+                        ]
+                      }
+                    },
+                    "cancellation": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "until": {
+                            "type": "string"
+                          },
+                          "refundPercent": {
+                            "type": "integer"
+                          },
+                          "daysBeforeArrival": {
+                            "type": "integer"
+                          }
+                        },
+                        "required": [
+                          "until",
+                          "refundPercent",
+                          "daysBeforeArrival"
+                        ]
+                      }
+                    },
+                    "addOns": {
+                      "type": "array",
+                      "items": {}
+                    },
+                    "insurance": {
+                      "nullable": true
+                    }
+                  },
+                  "required": [
+                    "villa",
+                    "currency",
+                    "lines",
+                    "nightly",
+                    "cancellation",
+                    "addOns"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos inválidos { error: { code, message } }"
+          },
+          "404": {
+            "description": "No encontrado"
+          },
+          "429": {
+            "description": "Demasiadas peticiones"
+          }
+        }
+      }
+    },
+    "/v1/bookings": {
+      "post": {
+        "summary": "Crear reserva (devuelve token y datos de pago)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "villaSlug": {
+                    "type": "string"
+                  },
+                  "checkIn": {
+                    "type": "string"
+                  },
+                  "checkOut": {
+                    "type": "string"
+                  },
+                  "guests": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 60
+                  },
+                  "addOns": {
+                    "maxItems": 10,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "experienceSlug": {
+                          "type": "string"
+                        },
+                        "format": {
+                          "type": "string",
+                          "enum": [
+                            "private",
+                            "shared"
+                          ]
+                        },
+                        "date": {
+                          "type": "string"
+                        },
+                        "units": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 20
+                        }
+                      },
+                      "required": [
+                        "experienceSlug"
+                      ]
+                    }
+                  },
+                  "insurance": {
+                    "type": "boolean"
+                  },
+                  "lead": {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 120
+                      },
+                      "email": {
+                        "type": "string",
+                        "maxLength": 200,
+                        "format": "email",
+                        "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+                      },
+                      "phone": {
+                        "type": "string",
+                        "maxLength": 40
+                      }
+                    },
+                    "required": [
+                      "name",
+                      "email"
+                    ]
+                  },
+                  "travelers": {
+                    "maxItems": 60,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "firstName": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 80
+                        },
+                        "lastName": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 80
+                        },
+                        "dateOfBirth": {
+                          "type": "string"
+                        },
+                        "email": {
+                          "type": "string",
+                          "format": "email",
+                          "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+                        },
+                        "countryOfResidence": {
+                          "type": "string",
+                          "minLength": 2,
+                          "maxLength": 2
+                        }
+                      },
+                      "required": [
+                        "firstName",
+                        "lastName"
+                      ]
+                    }
+                  },
+                  "specialRequests": {
+                    "type": "string",
+                    "maxLength": 2000
+                  },
+                  "insuranceDisclosureAccepted": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "villaSlug",
+                  "checkIn",
+                  "checkOut",
+                  "guests",
+                  "lead"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "accessToken": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "totalCents": {
+                      "type": "integer"
+                    },
+                    "currency": {
+                      "type": "string"
+                    },
+                    "expiresAt": {
+                      "type": "string"
+                    },
+                    "paymentClientSecret": {
+                      "type": "string"
+                    },
+                    "requiresPayment": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "accessToken",
+                    "status",
+                    "totalCents",
+                    "currency",
+                    "expiresAt",
+                    "paymentClientSecret",
+                    "requiresPayment"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos inválidos { error: { code, message } }"
+          },
+          "404": {
+            "description": "No encontrado"
+          },
+          "429": {
+            "description": "Demasiadas peticiones"
+          }
+        }
+      }
+    },
+    "/v1/experience-bookings": {
+      "post": {
+        "summary": "Solicitar una experiencia/servicio (crea el viaje)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "experienceSlug": {
+                    "type": "string"
+                  },
+                  "date": {
+                    "type": "string"
+                  },
+                  "guests": {
+                    "type": "integer"
+                  },
+                  "lead": {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string"
+                      },
+                      "email": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "name",
+                      "email"
+                    ]
+                  }
+                },
+                "required": [
+                  "experienceSlug",
+                  "date",
+                  "guests",
+                  "lead"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "accessToken": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "totalCents": {
+                      "type": "integer"
+                    },
+                    "currency": {
+                      "type": "string"
+                    },
+                    "requiresPayment": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "accessToken",
+                    "status",
+                    "totalCents",
+                    "currency",
+                    "requiresPayment"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos inválidos { error: { code, message } }"
+          },
+          "404": {
+            "description": "No encontrado"
+          },
+          "429": {
+            "description": "Demasiadas peticiones"
+          }
+        }
+      }
+    },
+    "/v1/bookings/{code}": {
+      "get": {
+        "summary": "Ver reserva (requiere ?token=)",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "token",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "paymentStatus": {
+                      "type": "string"
+                    },
+                    "checkIn": {
+                      "type": "string"
+                    },
+                    "checkOut": {
+                      "type": "string"
+                    },
+                    "nights": {
+                      "type": "integer"
+                    },
+                    "guests": {
+                      "type": "integer"
+                    },
+                    "currency": {
+                      "type": "string"
+                    },
+                    "totals": {
+                      "type": "object",
+                      "properties": {
+                        "subtotalCents": {
+                          "type": "integer"
+                        },
+                        "serviceFeeCents": {
+                          "type": "integer"
+                        },
+                        "addOnsCents": {
+                          "type": "integer"
+                        },
+                        "insuranceCents": {
+                          "type": "integer"
+                        },
+                        "totalCents": {
+                          "type": "integer"
+                        }
+                      },
+                      "required": [
+                        "subtotalCents",
+                        "serviceFeeCents",
+                        "addOnsCents",
+                        "insuranceCents",
+                        "totalCents"
+                      ]
+                    },
+                    "cancellation": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "until": {
+                            "type": "string"
+                          },
+                          "refundPercent": {
+                            "type": "integer"
+                          },
+                          "daysBeforeArrival": {
+                            "type": "integer"
+                          }
+                        },
+                        "required": [
+                          "until",
+                          "refundPercent",
+                          "daysBeforeArrival"
+                        ]
+                      }
+                    },
+                    "villa": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "slug": {
+                          "type": "string"
+                        },
+                        "locationLabel": {
+                          "type": "string"
+                        },
+                        "checkInTime": {
+                          "type": "string"
+                        },
+                        "checkOutTime": {
+                          "type": "string"
+                        },
+                        "exactAddress": {
+                          "nullable": true
+                        }
+                      },
+                      "required": [
+                        "name",
+                        "slug",
+                        "locationLabel",
+                        "checkInTime",
+                        "checkOutTime"
+                      ]
+                    },
+                    "items": {
+                      "type": "array",
+                      "items": {}
+                    },
+                    "expiresAt": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "status",
+                    "paymentStatus",
+                    "checkIn",
+                    "checkOut",
+                    "nights",
+                    "guests",
+                    "currency",
+                    "totals",
+                    "cancellation",
+                    "villa",
+                    "items",
+                    "expiresAt"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos inválidos { error: { code, message } }"
+          },
+          "404": {
+            "description": "No encontrado"
+          },
+          "429": {
+            "description": "Demasiadas peticiones"
+          }
+        }
+      }
+    },
+    "/v1/bookings/{code}/items": {
+      "post": {
+        "summary": "Agregar un extra a una reserva existente",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "token",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "experienceSlug": {
+                    "type": "string"
+                  },
+                  "date": {
+                    "type": "string"
+                  },
+                  "guests": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "experienceSlug",
+                  "date",
+                  "guests"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "experience": {
+                      "type": "string"
+                    },
+                    "date": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "estimateCents": {
+                      "type": "integer"
+                    },
+                    "currency": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "experience",
+                    "date",
+                    "status",
+                    "estimateCents",
+                    "currency"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos inválidos { error: { code, message } }"
+          },
+          "404": {
+            "description": "No encontrado"
+          },
+          "429": {
+            "description": "Demasiadas peticiones"
+          }
+        }
+      }
+    },
+    "/v1/bookings/{code}/cancel": {
+      "post": {
+        "summary": "Cancelar reserva",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "token",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "refundPercent": {
+                      "type": "integer"
+                    },
+                    "refundCents": {
+                      "type": "integer"
+                    },
+                    "currency": {
+                      "type": "string"
+                    },
+                    "previousStatus": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "status",
+                    "refundPercent",
+                    "refundCents",
+                    "currency",
+                    "previousStatus"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos inválidos { error: { code, message } }"
+          },
+          "404": {
+            "description": "No encontrado"
+          },
+          "429": {
+            "description": "Demasiadas peticiones"
+          }
+        }
+      }
+    },
+    "/v1/leads": {
+      "post": {
+        "summary": "Formulario \"Plan your trip\" / Luna / concierge",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "source": {
+                    "default": "plan_your_trip",
+                    "type": "string",
+                    "enum": [
+                      "plan_your_trip",
+                      "concierge_request",
+                      "luna_chat",
+                      "contact"
+                    ]
+                  },
+                  "name": {
+                    "type": "string",
+                    "maxLength": 120
+                  },
+                  "email": {
+                    "type": "string",
+                    "maxLength": 200,
+                    "format": "email",
+                    "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+                  },
+                  "phone": {
+                    "type": "string",
+                    "maxLength": 40
+                  },
+                  "destination": {
+                    "type": "string",
+                    "maxLength": 60
+                  },
+                  "checkIn": {
+                    "type": "string"
+                  },
+                  "checkOut": {
+                    "type": "string"
+                  },
+                  "guests": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 200
+                  },
+                  "message": {
+                    "type": "string",
+                    "maxLength": 4000
+                  },
+                  "utm": {
+                    "type": "object",
+                    "propertyNames": {
+                      "type": "string"
+                    },
+                    "additionalProperties": {
+                      "type": "string",
+                      "maxLength": 200
+                    }
+                  },
+                  "payload": {
+                    "type": "object",
+                    "propertyNames": {
+                      "type": "string"
+                    },
+                    "additionalProperties": {}
+                  },
+                  "website": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "id": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "ok",
+                    "id"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos inválidos { error: { code, message } }"
+          },
+          "404": {
+            "description": "No encontrado"
+          },
+          "429": {
+            "description": "Demasiadas peticiones"
+          }
+        }
+      }
+    },
+    "/v1/pages": {
+      "get": {
+        "summary": "Páginas publicadas (journal)",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "slug": {
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "description": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "publishedAt": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "slug",
+                          "title",
+                          "publishedAt"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "items"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos inválidos { error: { code, message } }"
+          },
+          "404": {
+            "description": "No encontrado"
+          },
+          "429": {
+            "description": "Demasiadas peticiones"
+          }
+        }
+      }
+    },
+    "/v1/redirects": {
+      "get": {
+        "summary": "Redirecciones 301 (migración WordPress)",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {}
+                    }
+                  },
+                  "required": [
+                    "items"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos inválidos { error: { code, message } }"
+          },
+          "404": {
+            "description": "No encontrado"
+          },
+          "429": {
+            "description": "Demasiadas peticiones"
+          }
+        }
+      }
+    },
+    "/v1/sitemap": {
+      "get": {
+        "summary": "URLs para el sitemap",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "urls": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "loc": {
+                            "type": "string"
+                          },
+                          "lastmod": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "loc",
+                          "lastmod"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "urls"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos inválidos { error: { code, message } }"
+          },
+          "404": {
+            "description": "No encontrado"
+          },
+          "429": {
+            "description": "Demasiadas peticiones"
+          }
+        }
+      }
+    }
+  }
+}

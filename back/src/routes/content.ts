@@ -7,7 +7,7 @@ import { notFound } from '../lib/errors.js';
 import { experiencePath, pagePath, villaPath } from '../lib/paths.js';
 import { isIsoDate } from '../lib/dates.js';
 
-const leadBody = z.object({
+export const leadBody = z.object({
   source: z.enum(['plan_your_trip', 'concierge_request', 'luna_chat', 'contact']).default('plan_your_trip'),
   name: z.string().trim().max(120).optional(), email: z.email().max(200).optional(), phone: z.string().trim().max(40).optional(),
   destination: z.string().max(60).optional(),

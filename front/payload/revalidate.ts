@@ -1,5 +1,11 @@
 import { revalidateTag } from "next/cache";
-import type { CollectionAfterChangeHook, CollectionAfterDeleteHook, GlobalAfterChangeHook } from "payload";
+import type {
+  CollectionAfterChangeHook,
+  CollectionAfterDeleteHook,
+  CollectionBeforeChangeHook,
+  GlobalAfterChangeHook,
+  PayloadRequest,
+} from "payload";
 import type { Page } from "@/payload-types";
 
 /** Cache tags shared by `lib/payload.ts` (cacheTag) and the hooks below (revalidateTag). */
@@ -10,17 +16,40 @@ export const cacheTags = {
 
 // Scripts that write through the Local API outside Next (seeds, migrations) pass `context.disableRevalidate`.
 
-/** Revalidates the published page, and its old slug when the slug changed or the page was unpublished. */
-export const revalidatePage: CollectionAfterChangeHook<Page> = ({ doc, previousDoc, req }) => {
+/*
+ * What visitors see is the main `pages` row. Saving a draft (or an autosave) only writes a version and leaves
+ * that row untouched; publishing and unpublishing update it, including its `updatedAt`. The hooks can't tell
+ * these apart from `doc`/`previousDoc` (previousDoc is the latest version, often a draft), so they compare
+ * the main row before and after the change.
+ */
+type PublishedRow = Pick<Page, "slug" | "_status" | "updatedAt">;
+
+const readPublishedRow = (req: PayloadRequest, id: number) =>
+  req.payload.db.findOne<Page>({
+    collection: "pages",
+    where: { id: { equals: id } },
+    select: { slug: true, _status: true, updatedAt: true },
+    req,
+  });
+
+export const rememberPublishedPage: CollectionBeforeChangeHook<Page> = async ({ data, operation, originalDoc, req }) => {
+  if (operation === "update" && originalDoc?.id && !req.context.disableRevalidate) {
+    req.context.publishedBefore = await readPublishedRow(req, originalDoc.id);
+  }
+  return data;
+};
+
+/** Revalidates on publish, unpublish and slug changes of a published page (old and new slug); never on drafts. */
+export const revalidatePage: CollectionAfterChangeHook<Page> = async ({ doc, operation, req }) => {
   if (req.context.disableRevalidate) return doc;
 
-  if (doc._status === "published" && doc.slug) revalidateTag(cacheTags.page(doc.slug), "max");
-  if (previousDoc?._status === "published" && previousDoc.slug && previousDoc.slug !== doc.slug) {
-    revalidateTag(cacheTags.page(previousDoc.slug), "max");
-  }
-  if (previousDoc?._status === "published" && doc._status !== "published" && doc.slug) {
-    revalidateTag(cacheTags.page(doc.slug), "max");
-  }
+  const before = operation === "update" ? (req.context.publishedBefore as PublishedRow | null | undefined) : null;
+  const after = await readPublishedRow(req, doc.id);
+  if (before && after && before.updatedAt === after.updatedAt) return doc;
+
+  const slugs = new Set<string>();
+  for (const row of [before, after]) if (row?._status === "published" && row.slug) slugs.add(row.slug);
+  for (const slug of slugs) revalidateTag(cacheTags.page(slug), "max");
   return doc;
 };
 

@@ -1,8 +1,7 @@
 import type { CollectionConfig } from "payload";
 import { moduleConfigs } from "@/modules/configs";
-import { revalidatePage, revalidatePageDelete } from "@/payload/revalidate";
-
-const slugPattern = /^[a-z0-9-]+(\/[a-z0-9-]+)*$/;
+import { previewUrl, reservedSlugs, slugPattern } from "@/payload/preview";
+import { rememberPublishedPage, revalidatePage, revalidatePageDelete } from "@/payload/revalidate";
 
 /** Every page of the site: editors stack modules; `[[...slug]]` renders them. */
 export const Pages: CollectionConfig = {
@@ -10,15 +9,27 @@ export const Pages: CollectionConfig = {
   admin: {
     useAsTitle: "title",
     defaultColumns: ["title", "slug", "_status", "updatedAt"],
+    // Both open the preview URL of the page (/preview/<slug>, drafts, editors only); the button opens it in a new tab.
+    livePreview: {
+      url: ({ data }) => previewUrl(data.slug),
+      breakpoints: [
+        { label: "Mobile", name: "mobile", width: 390, height: 844 },
+        { label: "Tablet", name: "tablet", width: 768, height: 1024 },
+        { label: "Desktop", name: "desktop", width: 1440, height: 900 },
+      ],
+    },
+    preview: (doc) => previewUrl(doc.slug),
   },
   access: {
     // Visitors only see published pages; logged-in editors see drafts too.
     read: ({ req: { user } }) => (user ? true : { _status: { equals: "published" } }),
   },
   versions: {
-    drafts: true,
+    // Short interval so the Live Preview iframe follows the editor almost as they type.
+    drafts: { autosave: { interval: 375 } },
   },
   hooks: {
+    beforeChange: [rememberPublishedPage],
     afterChange: [revalidatePage],
     afterDelete: [revalidatePageDelete],
   },
@@ -43,8 +54,11 @@ export const Pages: CollectionConfig = {
       required: true,
       unique: true,
       index: true,
-      validate: (value: string | null | undefined) =>
-        (value && slugPattern.test(value)) || "Lowercase letters, numbers and dashes, sections separated by /.",
+      validate: (value: string | null | undefined) => {
+        if (!value || !slugPattern.test(value)) return "Lowercase letters, numbers and dashes, sections separated by /.";
+        if (reservedSlugs.includes(value)) return `“${value}” is used by the site itself; choose another slug.`;
+        return true;
+      },
       admin: {
         position: "sidebar",
         description: "URL path without the leading slash: home (= /), cartagena, cartagena/villas.",

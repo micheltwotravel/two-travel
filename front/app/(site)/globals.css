@@ -23,34 +23,38 @@
 
   /*
    * Type scale. Mobile values from the 390px frame, desktop values from the desktop frame.
-   * Sizes interpolate linearly between 390px and 1440px viewports:
+   * Sizes interpolate linearly between 390px and 1512px viewports:
    * clamp(mobile, intercept + slope·vw, desktop).
    */
-  --text-h1: clamp(2.625rem, 1.743rem + 3.619vw, 5rem); /* 42 → 80px */
-  --text-h1--line-height: clamp(2.6875rem, 1.48rem + 4.952vw, 5.9375rem); /* 43 → 95px */
+  --text-h1: clamp(2.25rem, 1.989rem + 1.07vw, 3rem); /* 36 → 48px */
+  --text-h1--line-height: 1.1;
   --text-h1--font-weight: 400;
 
-  --text-h2: clamp(2rem, 1.582rem + 1.714vw, 3.125rem); /* 32 → 50px */
-  --text-h2--line-height: 1.12;
+  --text-h2: clamp(1.875rem, 1.745rem + 0.535vw, 2.25rem); /* 30 → 36px */
+  --text-h2--line-height: 1.15;
   --text-h2--font-weight: 600;
 
-  --text-h3: clamp(1.375rem, 1.282rem + 0.381vw, 1.625rem); /* 22 → 26px */
-  --text-h3--line-height: 1.2;
+  --text-h3: clamp(1.25rem, 1.163rem + 0.357vw, 1.5rem); /* 20 → 24px */
+  --text-h3--line-height: 1.25;
   --text-h3--font-weight: 600;
 
-  --text-body: clamp(1rem, 0.954rem + 0.19vw, 1.125rem); /* 16 → 18px */
-  --text-body--line-height: 1.4;
+  --text-body: clamp(0.875rem, 0.832rem + 0.178vw, 1rem); /* 14 → 16px */
+  --text-body--line-height: 1.5;
 
-  --text-tagline: clamp(0.625rem, 0.532rem + 0.381vw, 0.875rem); /* 10 → 14px, uppercase */
+  --text-tagline: clamp(0.6875rem, 0.666rem + 0.089vw, 0.75rem); /* 11 → 12px, uppercase */
   --text-tagline--line-height: 1.4;
   --text-tagline--letter-spacing: 0.15em;
 
-  --text-small: clamp(0.8125rem, 0.789rem + 0.095vw, 0.875rem); /* 13 → 14px */
-  --text-small--line-height: 1.4;
+  --text-small: clamp(0.75rem, 0.707rem + 0.178vw, 0.875rem); /* 12 → 14px */
+  --text-small--line-height: 1.5;
 
-  /* Text of buttons and filter pills below lg (12px); from lg they use text-body. */
-  --text-control: 0.75rem;
+  /* Text of buttons (components/Button), and of filter pills below lg. */
+  --text-control: clamp(0.75rem, 0.707rem + 0.178vw, 0.875rem); /* 12 → 14px */
   --text-control--line-height: 1;
+
+  /* Form fields (select, input): fixed, because below 16px iOS Safari zooms in on focus. */
+  --text-field: 1rem; /* 16px */
+  --text-field--line-height: 1.5;
 
   /* Radius */
   --radius-small: 6px;
@@ -60,10 +64,97 @@
   /* Horizontal page gutter (20px mobile → 82px desktop): px-gutter */
   --spacing-gutter: clamp(1.25rem, 5.7vw, 5.125rem);
 
-  /* Vertical padding of every section, from the Home design (64px mobile → 80px desktop): py-section */
-  --spacing-section: clamp(4rem, 3.629rem + 1.524vw, 5rem);
+  /*
+   * Vertical spacing scale, interpolated between 390px and 1512px viewports like the type scale.
+   * section: top/bottom padding of every section (py-section).
+   * block: section header → main content, and main content → closing note (mt-block).
+   * element: between groups inside a column: list → buttons, title → text (mt-element).
+   * row: vertical padding of the rows of divided lists (py-row).
+   */
+  --spacing-section: clamp(3rem, 2.652rem + 1.426vw, 4rem); /* 48 → 64px */
+  --spacing-block: clamp(1.5rem, 0.979rem + 2.139vw, 3rem); /* 24 → 48px */
+  --spacing-element: clamp(1.25rem, 0.989rem + 1.07vw, 2rem); /* 20 → 32px */
+  --spacing-row: clamp(0.75rem, 0.576rem + 0.713vw, 1.25rem); /* 12 → 20px */
   /* Max width of contained section content, gutter included = the desktop frame (1512): max-w-content */
   --container-content: 1512px;
+
+  /* Every `transition-*` utility uses this duration and easing unless a class sets its own. */
+  --default-transition-duration: 200ms;
+  --default-transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
+}
+
+/*
+ * Interaction states, the same in every module (see CLAUDE.md → States).
+ * Anything that moves (scale, height, translate) only happens with prefers-reduced-motion: no-preference;
+ * color changes always happen. In class names, movement goes behind `motion-safe:`.
+ */
+
+/*
+ * Keyboard focus of every interactive element. The color follows the section, not the element
+ * (a gold button has night text, which would vanish on a night section): night, gold on night sections.
+ */
+@utility focus-ring {
+  &:focus-visible {
+    outline: 2px solid var(--color-night);
+    outline-offset: 3px;
+  }
+
+  :where([data-bg="night"]) &:focus-visible {
+    outline-color: var(--color-gold);
+  }
+}
+
+/* Pressed buttons, pills and controls shrink slightly (needs a `transition` that includes scale). */
+@utility press {
+  @media (prefers-reduced-motion: no-preference) {
+    &:active {
+      scale: 0.98;
+    }
+  }
+}
+
+/* Text inside a link (card title, FAQ question): its underline fades in while the link is hovered or focused. */
+@utility hover-underline {
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+  text-decoration-color: transparent;
+  transition: text-decoration-color var(--default-transition-duration) var(--default-transition-timing-function);
+
+  :where(a, summary):is(:hover, :focus-visible) & {
+    text-decoration-color: currentColor;
+  }
+}
+
+/* Image inside a link (cards): zooms in slightly while the link is hovered or focused. Its box needs overflow-hidden. */
+@utility hover-zoom {
+  @media (prefers-reduced-motion: no-preference) {
+    transition: scale 500ms var(--default-transition-timing-function);
+
+    :where(a):is(:hover, :focus-visible) & {
+      scale: 1.05;
+    }
+  }
+}
+
+/* <details> that opens and closes with a height transition; browsers without ::details-content just snap. */
+@utility details-animate {
+  interpolate-size: allow-keywords;
+
+  &::details-content {
+    height: 0;
+    overflow: clip;
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition:
+        height 300ms var(--default-transition-timing-function),
+        content-visibility 300ms allow-discrete;
+    }
+  }
+
+  &[open]::details-content {
+    height: auto;
+  }
 }
 
 /* Fonts come from next/font (app/layout.tsx), so they go in an inline theme block. */
@@ -74,7 +165,9 @@
 
 @layer base {
   html {
-    scroll-behavior: smooth;
+    @media (prefers-reduced-motion: no-preference) {
+      scroll-behavior: smooth;
+    }
   }
 
   body {

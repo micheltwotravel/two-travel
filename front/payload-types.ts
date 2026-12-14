@@ -134,6 +134,18 @@ export interface UserAuthOperations {
 export interface Page {
   id: number;
   title: string;
+  modules?:
+    | (
+        | HeroSearchModule
+        | DestinationCardsModule
+        | ListingCardsModule
+        | StepsModule
+        | SplitFeatureModule
+        | JournalHighlightsModule
+        | FaqModule
+        | CtaBannerModule
+      )[]
+    | null;
   meta?: {
     title?: string | null;
     description?: string | null;
@@ -149,6 +161,111 @@ export interface Page {
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "HeroSearchModule".
+ */
+export interface HeroSearchModule {
+  /**
+   * Landscape, at least 2400px wide. Darkened by an overlay.
+   */
+  image: number | Media;
+  /**
+   * Up to 60 characters: “Since 2016 · Colombia & Mexico”.
+   */
+  tagline?: string | null;
+  /**
+   * Up to 80 characters. The page's main heading when this is the first module.
+   */
+  title: string;
+  /**
+   * Up to 200 characters.
+   */
+  subtitle?: string | null;
+  /**
+   * No tabs = no search bar. Destinations come from the backend.
+   */
+  search?: {
+    /**
+     * One per catalog section; with a single tab no tabs are shown.
+     */
+    tabs?:
+      | {
+          label: string;
+          section: 'villas' | 'boats' | 'experiences' | 'services';
+          id?: string | null;
+        }[]
+      | null;
+    labels?: {
+      /**
+       * “Destination”
+       */
+      destination?: string | null;
+      /**
+       * Option for no destination: “All destinations”
+       */
+      anyDestination?: string | null;
+      /**
+       * “Check-in”
+       */
+      checkIn?: string | null;
+      /**
+       * “Check-out”
+       */
+      checkOut?: string | null;
+      /**
+       * “Add dates”
+       */
+      datesPlaceholder?: string | null;
+      /**
+       * “Guests”
+       */
+      guests?: string | null;
+      /**
+       * “How many?”
+       */
+      guestsPlaceholder?: string | null;
+      /**
+       * “Search”
+       */
+      submit?: string | null;
+      /**
+       * Mobile search card: “Where to?”
+       */
+      mobileTitle?: string | null;
+      /**
+       * Mobile search card: “Search stays”
+       */
+      mobileSubmit?: string | null;
+      /**
+       * Close button of the mobile search panel, for screen readers: “Close”
+       */
+      close?: string | null;
+    };
+  };
+  /**
+   * Empty text = no rating.
+   */
+  rating?: {
+    stars?: number | null;
+    /**
+     * “5.0 on Google · 619 reviews”
+     */
+    text?: string | null;
+  };
+  /**
+   * Short lines next to the rating, up to 40 characters each.
+   */
+  highlights?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'hero-search';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -205,6 +322,322 @@ export interface Media {
       filename?: string | null;
     };
   };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "DestinationCardsModule".
+ */
+export interface DestinationCardsModule {
+  /**
+   * Up to 40 characters.
+   */
+  tagline?: string | null;
+  /**
+   * Up to 80 characters.
+   */
+  title: string;
+  /**
+   * Up to 200 characters.
+   */
+  intro?: string | null;
+  background?: ('ivory' | 'cream' | 'soft-cream' | 'night') | null;
+  /**
+   * 5 fill one desktop row.
+   */
+  destinations: {
+    /**
+     * Up to 30 characters.
+     */
+    name: string;
+    /**
+     * Up to 90 characters.
+     */
+    text?: string | null;
+    /**
+     * Portrait 4:5, at least 800px wide.
+     */
+    image: number | Media;
+    /**
+     * Destination page (/destinations/cartagena). Empty = not a link.
+     */
+    url?: string | null;
+    id?: string | null;
+  }[];
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'destination-cards';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ListingCardsModule".
+ */
+export interface ListingCardsModule {
+  /**
+   * Up to 40 characters.
+   */
+  tagline?: string | null;
+  /**
+   * Up to 80 characters.
+   */
+  title: string;
+  /**
+   * Up to 200 characters.
+   */
+  intro?: string | null;
+  background?: ('ivory' | 'cream' | 'soft-cream' | 'night') | null;
+  /**
+   * Catalog sections to show. Two or more are shown as tabs.
+   */
+  sources: {
+    label: string;
+    section: 'villas' | 'boats' | 'experiences' | 'services';
+    id?: string | null;
+  }[];
+  /**
+   * Destination pills above the cards.
+   */
+  filterByDestination?: boolean | null;
+  /**
+   * Label of the “no filter” pill: “All”.
+   */
+  allLabel?: string | null;
+  limit?: ('3' | '6') | null;
+  cta?: Link;
+  /**
+   * Up to 120 characters, shown under the cards.
+   */
+  note?: string | null;
+  /**
+   * Price line of the cards. {price} is replaced by the amount. Empty = no price line.
+   */
+  priceLabels?: {
+    /**
+     * “From {price} / night”
+     */
+    perNight?: string | null;
+    /**
+     * “From {price} / person”
+     */
+    perPerson?: string | null;
+    /**
+     * “From {price} / day”
+     */
+    perBoat?: string | null;
+    /**
+     * “From {price} / group”
+     */
+    perGroup?: string | null;
+    /**
+     * Items without a price: “Price on request”
+     */
+    onRequest?: string | null;
+  };
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'listing-cards';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "Link".
+ */
+export interface Link {
+  label?: string | null;
+  /**
+   * Internal path (/cartagena) or full URL (https://…).
+   */
+  url?: string | null;
+  style?: ('primary' | 'outlined' | 'link') | null;
+  newTab?: boolean | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "StepsModule".
+ */
+export interface StepsModule {
+  /**
+   * Up to 40 characters.
+   */
+  tagline?: string | null;
+  /**
+   * Up to 80 characters.
+   */
+  title: string;
+  background?: ('ivory' | 'cream' | 'soft-cream' | 'night') | null;
+  /**
+   * 3 fill one desktop row.
+   */
+  steps: {
+    /**
+     * Up to 40 characters.
+     */
+    title: string;
+    /**
+     * Up to 120 characters.
+     */
+    text?: string | null;
+    id?: string | null;
+  }[];
+  note?: TextWithLink;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'steps';
+}
+/**
+ * Empty text = not shown. The link's style is ignored: it is always an underlined link.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TextWithLink".
+ */
+export interface TextWithLink {
+  text?: string | null;
+  link?: Link;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "SplitFeatureModule".
+ */
+export interface SplitFeatureModule {
+  /**
+   * Up to 40 characters.
+   */
+  tagline?: string | null;
+  /**
+   * Up to 80 characters.
+   */
+  title: string;
+  /**
+   * Up to 300 characters.
+   */
+  text?: string | null;
+  /**
+   * Portrait or square, at least 1200px wide.
+   */
+  image: number | Media;
+  /**
+   * Desktop only; on mobile the photo is always on top.
+   */
+  imageSide?: ('left' | 'right') | null;
+  background?: ('ivory' | 'cream' | 'soft-cream' | 'night') | null;
+  /**
+   * List with dividers, up to 60 characters each.
+   */
+  items?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  ctas?:
+    | {
+        link?: Link;
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'split-feature';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "JournalHighlightsModule".
+ */
+export interface JournalHighlightsModule {
+  /**
+   * Up to 40 characters.
+   */
+  tagline?: string | null;
+  /**
+   * Up to 80 characters.
+   */
+  title: string;
+  background?: ('ivory' | 'cream' | 'soft-cream' | 'night') | null;
+  cta?: Link;
+  /**
+   * 3 fill one desktop row.
+   */
+  articles: {
+    /**
+     * Up to 80 characters.
+     */
+    title: string;
+    /**
+     * Up to 40 characters: “Cartagena · Guide”.
+     */
+    category?: string | null;
+    /**
+     * Landscape 10:7, at least 900px wide.
+     */
+    image: number | Media;
+    /**
+     * Article URL (/journal/…).
+     */
+    url: string;
+    id?: string | null;
+  }[];
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'journal-highlights';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "FaqModule".
+ */
+export interface FaqModule {
+  /**
+   * Up to 40 characters.
+   */
+  tagline?: string | null;
+  /**
+   * Up to 60 characters.
+   */
+  title: string;
+  intro?: TextWithLink;
+  background?: ('ivory' | 'cream' | 'soft-cream' | 'night') | null;
+  items: {
+    /**
+     * Up to 100 characters.
+     */
+    question: string;
+    /**
+     * Up to 600 characters.
+     */
+    answer: string;
+    id?: string | null;
+  }[];
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'faq';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CtaBannerModule".
+ */
+export interface CtaBannerModule {
+  /**
+   * Up to 60 characters.
+   */
+  title: string;
+  /**
+   * Up to 160 characters.
+   */
+  text?: string | null;
+  /**
+   * Landscape, at least 2400px wide. Empty = plain night background.
+   */
+  image?: (number | null) | Media;
+  /**
+   * Shows the logo of the Header global.
+   */
+  showLogo?: boolean | null;
+  ctas?:
+    | {
+        link?: Link;
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'cta-banner';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -338,6 +771,18 @@ export interface PayloadMigration {
  */
 export interface PagesSelect<T extends boolean = true> {
   title?: T;
+  modules?:
+    | T
+    | {
+        'hero-search'?: T | HeroSearchModuleSelect<T>;
+        'destination-cards'?: T | DestinationCardsModuleSelect<T>;
+        'listing-cards'?: T | ListingCardsModuleSelect<T>;
+        steps?: T | StepsModuleSelect<T>;
+        'split-feature'?: T | SplitFeatureModuleSelect<T>;
+        'journal-highlights'?: T | JournalHighlightsModuleSelect<T>;
+        faq?: T | FaqModuleSelect<T>;
+        'cta-banner'?: T | CtaBannerModuleSelect<T>;
+      };
   meta?:
     | T
     | {
@@ -349,6 +794,231 @@ export interface PagesSelect<T extends boolean = true> {
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "HeroSearchModule_select".
+ */
+export interface HeroSearchModuleSelect<T extends boolean = true> {
+  image?: T;
+  tagline?: T;
+  title?: T;
+  subtitle?: T;
+  search?:
+    | T
+    | {
+        tabs?:
+          | T
+          | {
+              label?: T;
+              section?: T;
+              id?: T;
+            };
+        labels?:
+          | T
+          | {
+              destination?: T;
+              anyDestination?: T;
+              checkIn?: T;
+              checkOut?: T;
+              datesPlaceholder?: T;
+              guests?: T;
+              guestsPlaceholder?: T;
+              submit?: T;
+              mobileTitle?: T;
+              mobileSubmit?: T;
+              close?: T;
+            };
+      };
+  rating?:
+    | T
+    | {
+        stars?: T;
+        text?: T;
+      };
+  highlights?:
+    | T
+    | {
+        text?: T;
+        id?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "DestinationCardsModule_select".
+ */
+export interface DestinationCardsModuleSelect<T extends boolean = true> {
+  tagline?: T;
+  title?: T;
+  intro?: T;
+  background?: T;
+  destinations?:
+    | T
+    | {
+        name?: T;
+        text?: T;
+        image?: T;
+        url?: T;
+        id?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ListingCardsModule_select".
+ */
+export interface ListingCardsModuleSelect<T extends boolean = true> {
+  tagline?: T;
+  title?: T;
+  intro?: T;
+  background?: T;
+  sources?:
+    | T
+    | {
+        label?: T;
+        section?: T;
+        id?: T;
+      };
+  filterByDestination?: T;
+  allLabel?: T;
+  limit?: T;
+  cta?: T | LinkSelect<T>;
+  note?: T;
+  priceLabels?:
+    | T
+    | {
+        perNight?: T;
+        perPerson?: T;
+        perBoat?: T;
+        perGroup?: T;
+        onRequest?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "Link_select".
+ */
+export interface LinkSelect<T extends boolean = true> {
+  label?: T;
+  url?: T;
+  style?: T;
+  newTab?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "StepsModule_select".
+ */
+export interface StepsModuleSelect<T extends boolean = true> {
+  tagline?: T;
+  title?: T;
+  background?: T;
+  steps?:
+    | T
+    | {
+        title?: T;
+        text?: T;
+        id?: T;
+      };
+  note?: T | TextWithLinkSelect<T>;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TextWithLink_select".
+ */
+export interface TextWithLinkSelect<T extends boolean = true> {
+  text?: T;
+  link?: T | LinkSelect<T>;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "SplitFeatureModule_select".
+ */
+export interface SplitFeatureModuleSelect<T extends boolean = true> {
+  tagline?: T;
+  title?: T;
+  text?: T;
+  image?: T;
+  imageSide?: T;
+  background?: T;
+  items?:
+    | T
+    | {
+        text?: T;
+        id?: T;
+      };
+  ctas?:
+    | T
+    | {
+        link?: T | LinkSelect<T>;
+        id?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "JournalHighlightsModule_select".
+ */
+export interface JournalHighlightsModuleSelect<T extends boolean = true> {
+  tagline?: T;
+  title?: T;
+  background?: T;
+  cta?: T | LinkSelect<T>;
+  articles?:
+    | T
+    | {
+        title?: T;
+        category?: T;
+        image?: T;
+        url?: T;
+        id?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "FaqModule_select".
+ */
+export interface FaqModuleSelect<T extends boolean = true> {
+  tagline?: T;
+  title?: T;
+  intro?: T | TextWithLinkSelect<T>;
+  background?: T;
+  items?:
+    | T
+    | {
+        question?: T;
+        answer?: T;
+        id?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CtaBannerModule_select".
+ */
+export interface CtaBannerModuleSelect<T extends boolean = true> {
+  title?: T;
+  text?: T;
+  image?: T;
+  showLogo?: T;
+  ctas?:
+    | T
+    | {
+        link?: T | LinkSelect<T>;
+        id?: T;
+      };
+  id?: T;
+  blockName?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -497,6 +1167,14 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
  */
 export interface Header {
   id: number;
+  /**
+   * Appended to every page title: “Villas in Cartagena | Two Travel”.
+   */
+  siteName?: string | null;
+  /**
+   * Light version, for dark backgrounds (navbar over the hero, CTA banner).
+   */
+  logo?: (number | null) | Media;
   navigation?:
     | {
         link?: Link;
@@ -506,19 +1184,6 @@ export interface Header {
   cta?: Link;
   updatedAt?: string | null;
   createdAt?: string | null;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "Link".
- */
-export interface Link {
-  label?: string | null;
-  /**
-   * Internal path (/cartagena) or full URL (https://…).
-   */
-  url?: string | null;
-  style?: ('primary' | 'outlined' | 'link') | null;
-  newTab?: boolean | null;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -558,6 +1223,8 @@ export interface Footer {
  * via the `definition` "header_select".
  */
 export interface HeaderSelect<T extends boolean = true> {
+  siteName?: T;
+  logo?: T;
   navigation?:
     | T
     | {
@@ -568,16 +1235,6 @@ export interface HeaderSelect<T extends boolean = true> {
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "Link_select".
- */
-export interface LinkSelect<T extends boolean = true> {
-  label?: T;
-  url?: T;
-  style?: T;
-  newTab?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

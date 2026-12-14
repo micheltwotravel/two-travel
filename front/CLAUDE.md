@@ -73,13 +73,15 @@ Nothing else: no `types/`, no mocks, no adapters, no `/dev` routes. If a new fol
 
 ## Design system (Figma "Two Travel Website 2.0")
 
-Visuals come from Figma (exported as PDF in `design/`); structure always follows this file.
+The Figma design (exported as PDF in `design/`) is the guide for layout, composition and hierarchy. **The theme below is the source of truth for every value**: font sizes, line heights, colors, radius and spacing always come from the tokens, even when the PDF shows different px.
 
 - **Colors** (Tailwind's default palette is reset — only these exist): gold `#d6c27a`, gold-dark `#7a6628`, cream `#ede1cc`, ivory `#faf6ef`, soft-cream `#efe6df`, night `#0e0e0e`, ink-muted `#4f493f`, stone `#b9af9c`, teal-dark `#1d3a31`, line-light `#c9bba0`, white, black.
 - **Fonts:** Playfair Display (headings), Questrial (body) via `next/font`.
-- **Type** (mobile → desktop): H1 42→80, H2 32→50, H3 22→26, Body 16→18 (140%), Small 13→14, Tagline 10→14 uppercase 15% tracking. `components/Typography` keeps visual size independent from the HTML tag.
+- **Type** (mobile 390 → desktop 1512, `clamp()` between them): H1 36→48 (110%), H2 30→36 (115%), H3 20→24 (125%), Body 14→16 (150%), Small 12→14 (150%), Tagline 11→12 (140%) uppercase 15% tracking, Button text 12→14, form fields 16 fixed (`text-field`: smaller makes iOS zoom on focus). `components/Typography` keeps visual size independent from the HTML tag.
 - **Radius:** small 6, medium 12, rounded 500. **Gutter:** 16px mobile → 82px desktop (`px-gutter`).
-- **Buttons:** Primary (gold), Outlined, Link — 52px / 18px text on desktop, 34px / 12px on mobile. Tabs and filters are pills (`components/Pills`).
+- **Spacing** (mobile 390 → desktop 1512, `clamp()` between them): section 48→64 (`py-section`), block 24→48 (`mt-block`: section header → content, content → closing note), element 20→32 (`mt-element`: between groups inside a column, e.g. list → buttons), row 12→20 (`py-row`: rows of divided lists). Small gaps inside a group (tagline → title, card texts) use Tailwind's scale.
+- **Buttons:** Primary (gold), Outlined, Link — 52px tall on desktop, 34px on mobile; text 12→14 (`text-control`), also for anything that looks like a button. Tabs and filters are pills (`components/Pills`) with Body text (filters use `text-control` on mobile).
+- **States** (utilities in `globals.css`, the same everywhere): `focus-ring` on every interactive element (night outline, gold on night sections); `press` on buttons, pills and controls (scale 0.98 while pressed); links that wrap an image and a title (cards) get `hover-zoom` on the image and `hover-underline` on the title; text links stay underlined and the underline fades on hover; accordions use `<details>` + `details-animate`. Hover colors come from the tokens (gold → gold-dark, night tints). Transitions use the default duration (200ms) unless a utility sets its own; anything that moves (scale, translate, rotate, height) only runs with `motion-safe`, color changes always do.
 - Never hardcode a hex or size that exists as a token; ask before adding a token.
 
 Build modules from the design with the `/figma-to-block` skill.

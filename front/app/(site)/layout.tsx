@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Playfair_Display, Questrial } from "next/font/google";
-import { getGlobal } from "@/lib/cms";
+import { getGlobal } from "@/lib/payload";
 import "./globals.css";
 
 const playfair = Playfair_Display({
@@ -17,11 +17,11 @@ const questrial = Questrial({
 });
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { siteName, seo } = await getGlobal();
+  const { siteName } = await getGlobal("header");
   return {
     metadataBase: new URL(process.env.SITE_URL ?? "http://localhost:3001"),
-    title: { default: seo.title, template: `%s | ${siteName}` },
-    description: seo.description,
+    // Pages set their own title and description from their SEO fields (see [[...slug]]/page.tsx).
+    title: siteName ? { default: siteName, template: `%s | ${siteName}` } : undefined,
   };
 }
 

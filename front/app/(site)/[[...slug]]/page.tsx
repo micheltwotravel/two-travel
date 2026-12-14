@@ -37,7 +37,7 @@ async function PageModules({ params }: { params: Params }) {
   const page = await getPage(await resolveSlug(params));
   if (!page) notFound();
 
-  return <RenderModules modules={"modules" in page ? page.modules : null} />;
+  return <RenderModules modules={page.modules} />;
 }
 
 // No generateStaticParams: pages render on their first visit and stay cached by tag (lib/payload.ts),

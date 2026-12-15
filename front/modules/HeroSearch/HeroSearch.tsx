@@ -24,7 +24,7 @@ export async function HeroSearch({ data, isFirst }: ModuleProps<HeroSearchModule
       <div className="flex flex-col pt-46 pb-block lg:min-h-svh">
         <div className="max-w-208">
           {data.tagline && <Tagline>{data.tagline}</Tagline>}
-          <Heading as={isFirst ? "h1" : "h2"} size="h1" className="mt-4 lg:mt-2.5">
+          <Heading as={isFirst ? "h1" : "h2"} size="display" className="mt-4 lg:mt-2.5">
             {data.title}
           </Heading>
           {data.subtitle && <Text className="mt-4">{data.subtitle}</Text>}

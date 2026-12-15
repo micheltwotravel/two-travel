@@ -30,6 +30,11 @@
   --text-h1--line-height: 1.1;
   --text-h1--font-weight: 400;
 
+  /* Bigger than H1, only for the full-bleed hero (HeroSearch), the most prominent title of the site. */
+  --text-display: clamp(2.25rem, 1.468rem + 3.209vw, 4.5rem); /* 36 → 72px */
+  --text-display--line-height: 1.1;
+  --text-display--font-weight: 400;
+
   --text-h2: clamp(1.875rem, 1.745rem + 0.535vw, 2.25rem); /* 30 → 36px */
   --text-h2--line-height: 1.15;
   --text-h2--font-weight: 600;

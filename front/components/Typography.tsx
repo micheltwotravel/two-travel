@@ -7,6 +7,7 @@ import type { TextWithLink } from "@/payload-types";
  * a block can look like H1 and render <h2> (see `isFirst` in CLAUDE.md).
  */
 const headingSizes = {
+  display: "text-display",
   h1: "text-h1",
   h2: "text-h2",
   h3: "text-h3",
